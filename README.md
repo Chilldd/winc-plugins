@@ -22,7 +22,7 @@ Windows.
 You can also find this repository under **Community plugins** on the same page, or download it
 as a `.zip` and choose **Add plugin > Choose ZIP Archive**.
 
-Requires Winc 0.2.713 or later.
+Requires Winc 0.2.713 or later (`0.2.720` or later for GitHub and GitLab).
 
 ## Plugins
 
@@ -127,7 +127,7 @@ holds the source SVG icons in the Winc style. Plugins copy the icons they use in
 
 也可以在同一页的「社区插件」中找到本仓库，或者下载 `.zip` 压缩包后选择「添加插件 → 选择 ZIP 压缩包」。
 
-需要 Winc 0.2.713 或更高版本。
+需要 Winc 0.2.713 或更高版本（GitHub 和 GitLab 插件需要 `0.2.720` 或更高版本）。
 
 ### 插件
 
