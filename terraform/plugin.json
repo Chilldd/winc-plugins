@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.terraform",
   "name": "%plugin.name%",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -87,10 +87,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $p = $env:WINC_TF; if ($p -cnotin @('terraform', 'tofu')) { [Console]::Error.WriteLine('unsupported program: ' + $p); exit 2 }; if (-not (Get-Command $p -CommandType Application -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine($p + ' was not found on PATH.'); exit 1 }; $out = & $p validate -json | Out-String; $code = $LASTEXITCODE; try { $r = $out | ConvertFrom-Json } catch { Write-Output $out; exit $code }; foreach ($d in $r.diagnostics) { if ($d.range) { Write-Output ([string]$d.range.filename + ':' + $d.range.start.line + ':' + $d.range.start.column + ': ' + $d.severity + ': ' + $d.summary) } else { Write-Output ([string]$d.severity + ': ' + $d.summary) }; if ($d.detail) { Write-Output $d.detail } }; if ($r.valid) { Write-Output 'Success! The configuration is valid.' }; exit $code"
+            "$LASTEXITCODE = 1; $p = $env:PLUGIN_TF; if ($p -cnotin @('terraform', 'tofu')) { [Console]::Error.WriteLine('unsupported program: ' + $p); exit 2 }; if (-not (Get-Command $p -CommandType Application -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine($p + ' was not found on PATH.'); exit 1 }; $out = & $p validate -json | Out-String; $code = $LASTEXITCODE; try { $r = $out | ConvertFrom-Json } catch { Write-Output $out; exit $code }; foreach ($d in $r.diagnostics) { if ($d.range) { Write-Output ([string]$d.range.filename + ':' + $d.range.start.line + ':' + $d.range.start.column + ': ' + $d.severity + ': ' + $d.summary) } else { Write-Output ([string]$d.severity + ': ' + $d.summary) }; if ($d.detail) { Write-Output $d.detail } }; if ($r.valid) { Write-Output 'Success! The configuration is valid.' }; exit $code"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_TF": "${setting:program}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_TF": "${setting:program}" } },
         "cwd": "${project:root}",
         "in": "background",
         "save": "all",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+
+- Publish to GitHub receives the token setting again, and on Windows also the repository name,
+  visibility and description. Check Out Pull Request on Windows receives the pull request number
+  again. Their environment variables now start with `PLUGIN_`, because Winc removes `WINC_`
+  variables before it starts the terminal.
+
 ## 1.3.0
 
 - Clone Repository from GitHub: choose one of your repositories, listed by the GitHub CLI, and a

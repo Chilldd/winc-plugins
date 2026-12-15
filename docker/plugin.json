@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.docker",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -118,10 +118,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $iid = [IO.Path]::GetTempFileName(); docker build --iidfile $iid -f $env:WINC_FILE .; if ($LASTEXITCODE -ne 0) { $st = $LASTEXITCODE; Remove-Item -LiteralPath $iid -Force -ErrorAction SilentlyContinue; exit $st }; $img = [string](Get-Content -LiteralPath $iid -Raw); Remove-Item -LiteralPath $iid -Force -ErrorAction SilentlyContinue; $img = $img.Trim(); if (-not $img) { [Console]::Error.WriteLine('docker build did not report an image ID.'); exit 1 }; docker run --rm -it $img; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $iid = [IO.Path]::GetTempFileName(); docker build --iidfile $iid -f $env:PLUGIN_FILE .; if ($LASTEXITCODE -ne 0) { $st = $LASTEXITCODE; Remove-Item -LiteralPath $iid -Force -ErrorAction SilentlyContinue; exit $st }; $img = [string](Get-Content -LiteralPath $iid -Raw); Remove-Item -LiteralPath $iid -Force -ErrorAction SilentlyContinue; $img = $img.Trim(); if (-not $img) { [Console]::Error.WriteLine('docker build did not report an image ID.'); exit 1 }; docker run --rm -it $img; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_FILE": "${file:path}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_FILE": "${file:path}" } },
         "cwd": "${file:dir}",
         "in": "terminal",
         "save": "file",
@@ -144,12 +144,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $out = @(docker build --check -f $env:WINC_FILE . 2>&1 | ForEach-Object { [string]$_ }); $code = $LASTEXITCODE; $rule = ''; $msg = ''; foreach ($l in $out) { if ($l -match '^WARNING: (\\S+) - ') { $rule = $Matches[1]; $msg = '' } elseif ($rule -and -not $msg -and $l.Trim()) { $msg = $l.Trim() } elseif ($rule -and $l -match '^(\\S+:\\d+)$') { Write-Output ($Matches[1] + ': warning: ' + $rule + ': ' + $msg); $rule = '' } elseif ($l -match '^ERROR: (.*\\bline (\\d+).*)$') { Write-Output ($env:WINC_FILE_NAME + ':' + $Matches[2] + ': error: ' + $Matches[1]) }; Write-Output $l }; exit $code"
+            "$LASTEXITCODE = 1; $out = @(docker build --check -f $env:PLUGIN_FILE . 2>&1 | ForEach-Object { [string]$_ }); $code = $LASTEXITCODE; $rule = ''; $msg = ''; foreach ($l in $out) { if ($l -match '^WARNING: (\\S+) - ') { $rule = $Matches[1]; $msg = '' } elseif ($rule -and -not $msg -and $l.Trim()) { $msg = $l.Trim() } elseif ($rule -and $l -match '^(\\S+:\\d+)$') { Write-Output ($Matches[1] + ': warning: ' + $rule + ': ' + $msg); $rule = '' } elseif ($l -match '^ERROR: (.*\\bline (\\d+).*)$') { Write-Output ($env:PLUGIN_FILE_NAME + ':' + $Matches[2] + ': error: ' + $Matches[1]) }; Write-Output $l }; exit $code"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_FILE": "${file:path}", "WINC_FILE_NAME": "${file:name}" }
+          "windows": { "PLUGIN_FILE": "${file:path}", "PLUGIN_FILE_NAME": "${file:name}" }
         },
         "cwd": "${file:dir}",
         "in": "background",
@@ -173,12 +173,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$a = @('run', '--rm', '-it'); foreach ($p in ([string]$env:WINC_PORTS -split '[\\s,]+')) { if ($p) { $a += @('-p', $p) } }; $a += $env:WINC_IMAGE; & docker @a; exit $LASTEXITCODE"
+            "$a = @('run', '--rm', '-it'); foreach ($p in ([string]$env:PLUGIN_PORTS -split '[\\s,]+')) { if ($p) { $a += @('-p', $p) } }; $a += $env:PLUGIN_IMAGE; & docker @a; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_IMAGE": "${input:image}", "WINC_PORTS": "${input:ports}" }
+          "windows": { "PLUGIN_IMAGE": "${input:image}", "PLUGIN_PORTS": "${input:ports}" }
         },
         "cwd": "${project:root}",
         "in": "terminal",

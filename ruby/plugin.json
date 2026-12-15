@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.ruby",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -86,10 +86,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; if (Test-Path -LiteralPath Gemfile -PathType Leaf) { & bundle.bat exec rake $env:WINC_TASK } else { & rake.bat $env:WINC_TASK }; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; if (Test-Path -LiteralPath Gemfile -PathType Leaf) { & bundle.bat exec rake $env:PLUGIN_TASK } else { & rake.bat $env:PLUGIN_TASK }; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_TASK": "${input:task}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_TASK": "${input:task}" } },
         "cwd": "${project:root}",
         "in": "terminal",
         "save": "all",

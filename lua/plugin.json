@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.lua",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -41,12 +41,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $i = $env:WINC_LUA; if ($i -cnotin @('lua', 'luajit')) { [Console]::Error.WriteLine('unsupported interpreter: ' + $i); exit 2 }; & $i ('./' + $env:WINC_FILE); exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $i = $env:PLUGIN_LUA; if ($i -cnotin @('lua', 'luajit')) { [Console]::Error.WriteLine('unsupported interpreter: ' + $i); exit 2 }; & $i ('./' + $env:PLUGIN_FILE); exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_LUA": "${setting:interpreter}", "WINC_FILE": "${file:name}" }
+          "windows": { "PLUGIN_LUA": "${setting:interpreter}", "PLUGIN_FILE": "${file:name}" }
         },
         "cwd": "${file:dir}",
         "in": "terminal",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Command environment variables now start with `PLUGIN_`, because `WINC_` is reserved for Winc.
+
 ## 1.2.0
 
 - Plugin toolbar buttons for Validate and Plan in `.tf`, `.tfvars` and `.tofu` files.

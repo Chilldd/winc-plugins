@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.mpi",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -68,15 +68,15 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; if ($env:WINC_FILE -clike '*.c') { $c = 'mpicc' } else { $c = 'mpicxx' }; $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-mpi'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:WINC_STEM + '.exe'); & $c $env:WINC_FILE -o $o; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; mpiexec -n $env:WINC_NP $o; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; if ($env:PLUGIN_FILE -clike '*.c') { $c = 'mpicc' } else { $c = 'mpicxx' }; $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-mpi'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:PLUGIN_STEM + '.exe'); & $c $env:PLUGIN_FILE -o $o; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; mpiexec -n $env:PLUGIN_NP $o; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE": "${file:path}",
-            "WINC_STEM": "${file:stem}",
-            "WINC_NP": "${input:np}"
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_NP": "${input:np}"
           }
         },
         "cwd": "${file:dir}",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Commands that run in the terminal on Windows receive their file, setting and input values again.
+  Their environment variables now start with `PLUGIN_`, because Winc removes `WINC_` variables
+  before it starts the terminal.
+
 ## 1.1.0
 
 - Test Function at Cursor runs the nearest Test, Benchmark, Example or Fuzz function.

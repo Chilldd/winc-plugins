@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Commands that run in the terminal on Windows receive their file, setting and input values again.
+  Their environment variables now start with `PLUGIN_`, because Winc removes `WINC_` variables
+  before it starts the terminal.
+
 ## 1.2.0
 
 - Plugin toolbar buttons for Diff Current File and Apply Current File in YAML files. Apply still

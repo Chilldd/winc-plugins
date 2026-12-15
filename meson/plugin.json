@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.meson",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -54,12 +54,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $d = $env:WINC_BUILD_DIR; $t = '--buildtype=' + $env:WINC_BUILD_TYPE; if (Test-Path -LiteralPath (Join-Path $d 'meson-private\\coredata.dat')) { meson setup --reconfigure $d $t } else { meson setup $d $t }; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $d = $env:PLUGIN_BUILD_DIR; $t = '--buildtype=' + $env:PLUGIN_BUILD_TYPE; if (Test-Path -LiteralPath (Join-Path $d 'meson-private\\coredata.dat')) { meson setup --reconfigure $d $t } else { meson setup $d $t }; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_BUILD_DIR": "${setting:buildDir}", "WINC_BUILD_TYPE": "${setting:buildType}" }
+          "windows": { "PLUGIN_BUILD_DIR": "${setting:buildDir}", "PLUGIN_BUILD_TYPE": "${setting:buildType}" }
         },
         "cwd": "${project:root}",
         "in": "terminal",
