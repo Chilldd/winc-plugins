@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.github",
   "name": "%plugin.name%",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "winc": ">=0.2.720",
   "description": "%plugin.description%",
   "permissions": [
@@ -143,7 +143,7 @@
         "args": {
           "default": [
             "-c",
-            "name=$1; vis=$2; desc=$3; proto=$4; [ -n \"$WINC_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; if [ -e .git ] && git remote get-url origin >/dev/null 2>&1; then echo 'This project already has an origin remote.' >&2; exit 1; fi; [ -n \"$name\" ] || name=$(printf '%s' \"$(basename \"$PWD\")\" | tr -c 'A-Za-z0-9._-' '-'); [ -e .git ] || git init || exit 1; if ! git rev-parse -q --verify HEAD >/dev/null; then git add -A && git commit -q -m 'Initial commit' || { echo 'Could not create the initial commit.' >&2; exit 1; }; fi; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$WINC_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; if [ \"$vis\" = public ]; then priv=false; else priv=true; fi; printf '{\"name\":\"%s\",\"private\":%s,\"description\":\"%s\"}' \"$(printf '%s' \"$name\" | esc)\" \"$priv\" \"$(printf '%s' \"$desc\" | esc)\" > \"$tmp/body\"; code=$(api /user/repos) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; full=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"full_name\" *: *\"([^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$full\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; if [ \"$proto\" = ssh ]; then remote=\"git@github.com:$full.git\"; else remote=\"https://github.com/$full.git\"; fi; echo \"Created https://github.com/$full\"; git remote add origin \"$remote\" && git push -u origin HEAD",
+            "name=$1; vis=$2; desc=$3; proto=$4; [ -n \"$PLUGIN_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; if [ -e .git ] && git remote get-url origin >/dev/null 2>&1; then echo 'This project already has an origin remote.' >&2; exit 1; fi; [ -n \"$name\" ] || name=$(printf '%s' \"$(basename \"$PWD\")\" | tr -c 'A-Za-z0-9._-' '-'); [ -e .git ] || git init || exit 1; if ! git rev-parse -q --verify HEAD >/dev/null; then git add -A && git commit -q -m 'Initial commit' || { echo 'Could not create the initial commit.' >&2; exit 1; }; fi; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$PLUGIN_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; if [ \"$vis\" = public ]; then priv=false; else priv=true; fi; printf '{\"name\":\"%s\",\"private\":%s,\"description\":\"%s\"}' \"$(printf '%s' \"$name\" | esc)\" \"$priv\" \"$(printf '%s' \"$desc\" | esc)\" > \"$tmp/body\"; code=$(api /user/repos) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; full=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"full_name\" *: *\"([^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$full\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; if [ \"$proto\" = ssh ]; then remote=\"git@github.com:$full.git\"; else remote=\"https://github.com/$full.git\"; fi; echo \"Created https://github.com/$full\"; git remote add origin \"$remote\" && git push -u origin HEAD",
             "sh",
             "${input:repoName}",
             "${input:repoVisibility}",
@@ -154,20 +154,20 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; if (-not $env:WINC_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ((Test-Path .git) -and (git remote get-url origin 2>$null)) { [Console]::Error.WriteLine('This project already has an origin remote.'); exit 1 }; $name = [string]$env:WINC_REPO_NAME; if (-not $name) { $name = (Get-Item .).Name -replace '[^A-Za-z0-9._-]', '-' }; if (-not (Test-Path .git)) { git init; if ($LASTEXITCODE) { exit 1 } }; git rev-parse -q --verify HEAD *> $null; if ($LASTEXITCODE) { git add -A; git commit -q -m 'Initial commit'; if ($LASTEXITCODE) { [Console]::Error.WriteLine('Could not create the initial commit.'); exit 1 } }; $body = @{ name = $name; private = ($env:WINC_REPO_VISIBILITY -ne 'public'); description = [string]$env:WINC_REPO_DESCRIPTION } | ConvertTo-Json; $p = '/user/repos'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:WINC_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; if ($env:WINC_REMOTE_PROTOCOL -eq 'ssh') { $remote = 'git@github.com:' + $res.full_name + '.git' } else { $remote = 'https://github.com/' + $res.full_name + '.git' }; Write-Output ('Created https://github.com/' + $res.full_name); git remote add origin $remote; if ($LASTEXITCODE) { exit 1 }; git push -u origin HEAD; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; if (-not $env:PLUGIN_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ((Test-Path .git) -and (git remote get-url origin 2>$null)) { [Console]::Error.WriteLine('This project already has an origin remote.'); exit 1 }; $name = [string]$env:PLUGIN_REPO_NAME; if (-not $name) { $name = (Get-Item .).Name -replace '[^A-Za-z0-9._-]', '-' }; if (-not (Test-Path .git)) { git init; if ($LASTEXITCODE) { exit 1 } }; git rev-parse -q --verify HEAD *> $null; if ($LASTEXITCODE) { git add -A; git commit -q -m 'Initial commit'; if ($LASTEXITCODE) { [Console]::Error.WriteLine('Could not create the initial commit.'); exit 1 } }; $body = @{ name = $name; private = ($env:PLUGIN_REPO_VISIBILITY -ne 'public'); description = [string]$env:PLUGIN_REPO_DESCRIPTION } | ConvertTo-Json; $p = '/user/repos'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:PLUGIN_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; if ($env:PLUGIN_REMOTE_PROTOCOL -eq 'ssh') { $remote = 'git@github.com:' + $res.full_name + '.git' } else { $remote = 'https://github.com/' + $res.full_name + '.git' }; Write-Output ('Created https://github.com/' + $res.full_name); git remote add origin $remote; if ($LASTEXITCODE) { exit 1 }; git push -u origin HEAD; exit $LASTEXITCODE"
           ]
         },
         "cwd": "${project:root}",
         "env": {
           "default": {
-            "WINC_GITHUB_TOKEN": "${setting:token}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}"
           },
           "windows": {
-            "WINC_GITHUB_TOKEN": "${setting:token}",
-            "WINC_REPO_NAME": "${input:repoName}",
-            "WINC_REPO_VISIBILITY": "${input:repoVisibility}",
-            "WINC_REPO_DESCRIPTION": "${input:repoDescription}",
-            "WINC_REMOTE_PROTOCOL": "${setting:remoteProtocol}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}",
+            "PLUGIN_REPO_NAME": "${input:repoName}",
+            "PLUGIN_REPO_VISIBILITY": "${input:repoVisibility}",
+            "PLUGIN_REPO_DESCRIPTION": "${input:repoDescription}",
+            "PLUGIN_REMOTE_PROTOCOL": "${setting:remoteProtocol}"
           }
         },
         "in": "terminal",
@@ -190,7 +190,7 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $r = [string]$env:WINC_REPO; if (-not $r) { [Console]::Error.WriteLine('Choose a repository to clone.'); exit 1 }; if ($r -notmatch '^[A-Za-z0-9._][A-Za-z0-9._-]*/[A-Za-z0-9._-]+\\z' -or $r -match '^\\.\\.?/|/\\.\\.?\\z') { [Console]::Error.WriteLine('Not a GitHub repository: ' + $r); exit 1 }; $name = $r.Split('/')[1]; $here = (Get-Location).ProviderPath; $dir = Join-Path $here $name; if (Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue) { [Console]::Error.WriteLine('A folder named ' + $name + ' already exists in ' + $here + '.'); exit 1 }; gh repo clone $r $dir; if ($LASTEXITCODE) { exit 1 }; [Console]::Out.WriteLine($dir)"
+            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $r = [string]$env:PLUGIN_REPO; if (-not $r) { [Console]::Error.WriteLine('Choose a repository to clone.'); exit 1 }; if ($r -notmatch '^[A-Za-z0-9._][A-Za-z0-9._-]*/[A-Za-z0-9._-]+\\z' -or $r -match '^\\.\\.?/|/\\.\\.?\\z') { [Console]::Error.WriteLine('Not a GitHub repository: ' + $r); exit 1 }; $name = $r.Split('/')[1]; $here = (Get-Location).ProviderPath; $dir = Join-Path $here $name; if (Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue) { [Console]::Error.WriteLine('A folder named ' + $name + ' already exists in ' + $here + '.'); exit 1 }; gh repo clone $r $dir; if ($LASTEXITCODE) { exit 1 }; [Console]::Out.WriteLine($dir)"
           ]
         },
         "cwd": "${input:cloneParent}",
@@ -200,7 +200,7 @@
           },
           "windows": {
             "GIT_TERMINAL_PROMPT": "0",
-            "WINC_REPO": "${input:cloneRepo}"
+            "PLUGIN_REPO": "${input:cloneRepo}"
           }
         },
         "in": "background",
@@ -232,7 +232,7 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "in": "background",
@@ -261,15 +261,15 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:WINC_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; Start-Process ('https://github.com/' + $r + '/blob/' + $sha + '/' + $path + $q + '#L' + $env:WINC_FILE_LINE)"
+            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:PLUGIN_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; Start-Process ('https://github.com/' + $r + '/blob/' + $sha + '/' + $path + $q + '#L' + $env:PLUGIN_FILE_LINE)"
           ]
         },
         "cwd": "${file:dir}",
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE_NAME": "${file:name}",
-            "WINC_FILE_LINE": "${file:line}"
+            "PLUGIN_FILE_NAME": "${file:name}",
+            "PLUGIN_FILE_LINE": "${file:line}"
           }
         },
         "in": "background",
@@ -298,15 +298,15 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:WINC_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; $url = 'https://github.com/' + $r + '/blob/' + $sha + '/' + $path + $q + '#L' + $env:WINC_FILE_LINE; [Console]::Out.Write($url)"
+            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:PLUGIN_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; $url = 'https://github.com/' + $r + '/blob/' + $sha + '/' + $path + $q + '#L' + $env:PLUGIN_FILE_LINE; [Console]::Out.Write($url)"
           ]
         },
         "cwd": "${file:dir}",
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE_NAME": "${file:name}",
-            "WINC_FILE_LINE": "${file:line}"
+            "PLUGIN_FILE_NAME": "${file:name}",
+            "PLUGIN_FILE_LINE": "${file:line}"
           }
         },
         "in": "background",
@@ -336,15 +336,15 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:WINC_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; $url = 'https://github.com/' + $r + '/blame/' + $sha + '/' + $path + '#L' + $env:WINC_FILE_LINE; Start-Process $url"
+            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $rel = git -c core.quotePath=false --literal-pathspecs ls-files --full-name -- $env:PLUGIN_FILE_NAME; if (-not $rel) { [Console]::Error.WriteLine('This file is not tracked by Git.'); exit 1 }; git cat-file -e ('HEAD:' + $rel) 2>$null; if ($LASTEXITCODE) { [Console]::Error.WriteLine('This file is not in the current commit. Commit and push it first.'); exit 1 }; if (-not (git branch -r --contains HEAD 2>$null)) { [Console]::Error.WriteLine('The current commit is not on any remote branch. Push it first.'); exit 1 }; $sha = git rev-parse HEAD; $path = ($rel -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'; $q = ''; if ($rel -match '\\.(md|markdown|rst|adoc|ipynb|csv|tsv|svg)$') { $q = '?plain=1' }; $url = 'https://github.com/' + $r + '/blame/' + $sha + '/' + $path + '#L' + $env:PLUGIN_FILE_LINE; Start-Process $url"
           ]
         },
         "cwd": "${file:dir}",
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE_NAME": "${file:name}",
-            "WINC_FILE_LINE": "${file:line}"
+            "PLUGIN_FILE_NAME": "${file:name}",
+            "PLUGIN_FILE_LINE": "${file:line}"
           }
         },
         "in": "background",
@@ -453,13 +453,13 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_GITHUB_PATH": "/pulls"
+            "PLUGIN_GITHUB_PATH": "/pulls"
           }
         },
         "in": "background",
@@ -487,14 +487,14 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $n = [string]$env:WINC_PR_NUMBER; if ($n -notmatch '^[0-9]+$') { [Console]::Error.WriteLine('Enter a pull request number.'); exit 1 }; if (Get-Command gh -CommandType Application -ErrorAction SilentlyContinue) { gh auth status *> $null; if ($LASTEXITCODE -eq 0) { gh pr checkout $n; exit $LASTEXITCODE } }; git fetch origin ('pull/' + $n + '/head:pr-' + $n); if ($LASTEXITCODE) { exit $LASTEXITCODE }; git checkout ('pr-' + $n); exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; $n = [string]$env:PLUGIN_PR_NUMBER; if ($n -notmatch '^[0-9]+$') { [Console]::Error.WriteLine('Enter a pull request number.'); exit 1 }; if (Get-Command gh -CommandType Application -ErrorAction SilentlyContinue) { gh auth status *> $null; if ($LASTEXITCODE -eq 0) { gh pr checkout $n; exit $LASTEXITCODE } }; git fetch origin ('pull/' + $n + '/head:pr-' + $n); if ($LASTEXITCODE) { exit $LASTEXITCODE }; git checkout ('pr-' + $n); exit $LASTEXITCODE"
           ]
         },
         "cwd": "${project:root}",
         "env": {
           "default": {},
           "windows": {
-            "WINC_PR_NUMBER": "${input:prNumber}"
+            "PLUGIN_PR_NUMBER": "${input:prNumber}"
           }
         },
         "in": "terminal",
@@ -522,13 +522,13 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_GITHUB_PATH": "/issues"
+            "PLUGIN_GITHUB_PATH": "/issues"
           }
         },
         "in": "background",
@@ -556,13 +556,13 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_GITHUB_PATH": "/issues/new"
+            "PLUGIN_GITHUB_PATH": "/issues/new"
           }
         },
         "in": "background",
@@ -590,13 +590,13 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_GITHUB_PATH": "/actions"
+            "PLUGIN_GITHUB_PATH": "/actions"
           }
         },
         "in": "background",
@@ -624,13 +624,13 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:WINC_GITHUB_PATH)"
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $u = git remote get-url origin 2>$null; if (-not $u) { [Console]::Error.WriteLine('This repository has no origin remote.'); exit 1 }; if ($u -match '^([a-z][a-z0-9+.-]*://)?([^@/]+@)?(www\\.|ssh\\.)?github\\.com(:[0-9]+)?[:/]([^/]+/[^/]+?)(\\.git)?/*$') { $r = $Matches[5] } else { [Console]::Error.WriteLine('The origin remote is not a github.com repository.'); exit 1 }; Start-Process ('https://github.com/' + $r + $env:PLUGIN_GITHUB_PATH)"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_GITHUB_PATH": "/releases"
+            "PLUGIN_GITHUB_PATH": "/releases"
           }
         },
         "in": "background",
@@ -650,7 +650,7 @@
         "args": {
           "default": [
             "-c",
-            "name=$1; pub=$2; src=${3:-}; [ -n \"$WINC_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$WINC_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; [ -n \"$src\" ] || { src=\"$tmp/content\"; cat > \"$src\"; }; [ -s \"$src\" ] || { echo 'There is nothing to upload.' >&2; exit 1; }; [ \"$pub\" = true ] || pub=false; { printf '{\"public\":%s,\"files\":{\"%s\":{\"content\":\"' \"$pub\" \"$(printf '%s' \"$name\" | esc)\"; esc < \"$src\"; [ -n \"$(tail -c 1 \"$src\")\" ] || printf '\\\\n'; printf '\"}}}'; } > \"$tmp/body\"; code=$(api /gists) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; url=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"html_url\" *: *\"(https://gist\\.github\\.com/[^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$url\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; printf '%s' \"$url\"; if [ \"$(uname -s)\" = Darwin ]; then open \"$url\"; else xdg-open \"$url\" >/dev/null; fi",
+            "name=$1; pub=$2; src=${3:-}; [ -n \"$PLUGIN_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$PLUGIN_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; [ -n \"$src\" ] || { src=\"$tmp/content\"; cat > \"$src\"; }; [ -s \"$src\" ] || { echo 'There is nothing to upload.' >&2; exit 1; }; [ \"$pub\" = true ] || pub=false; { printf '{\"public\":%s,\"files\":{\"%s\":{\"content\":\"' \"$pub\" \"$(printf '%s' \"$name\" | esc)\"; esc < \"$src\"; [ -n \"$(tail -c 1 \"$src\")\" ] || printf '\\\\n'; printf '\"}}}'; } > \"$tmp/body\"; code=$(api /gists) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; url=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"html_url\" *: *\"(https://gist\\.github\\.com/[^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$url\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; printf '%s' \"$url\"; if [ \"$(uname -s)\" = Darwin ]; then open \"$url\"; else xdg-open \"$url\" >/dev/null; fi",
             "sh",
             "${file:name}",
             "${input:gistPublic}"
@@ -659,17 +659,17 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "if (-not $env:WINC_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ($env:WINC_FILE_PATH) { $c = [IO.File]::ReadAllText($env:WINC_FILE_PATH) } else { $c = (New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd() }; if (-not $c) { [Console]::Error.WriteLine('There is nothing to upload.'); exit 1 }; $n = [string]$env:WINC_FILE_NAME; $body = @{ public = ($env:WINC_GIST_PUBLIC -eq 'true'); files = @{ $n = @{ content = $c } } } | ConvertTo-Json -Depth 4; $p = '/gists'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:WINC_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; [Console]::Out.Write($res.html_url); Start-Process $res.html_url"
+            "if (-not $env:PLUGIN_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ($env:PLUGIN_FILE_PATH) { $c = [IO.File]::ReadAllText($env:PLUGIN_FILE_PATH) } else { $c = (New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd() }; if (-not $c) { [Console]::Error.WriteLine('There is nothing to upload.'); exit 1 }; $n = [string]$env:PLUGIN_FILE_NAME; $body = @{ public = ($env:PLUGIN_GIST_PUBLIC -eq 'true'); files = @{ $n = @{ content = $c } } } | ConvertTo-Json -Depth 4; $p = '/gists'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:PLUGIN_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; [Console]::Out.Write($res.html_url); Start-Process $res.html_url"
           ]
         },
         "env": {
           "default": {
-            "WINC_GITHUB_TOKEN": "${setting:token}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}"
           },
           "windows": {
-            "WINC_GITHUB_TOKEN": "${setting:token}",
-            "WINC_FILE_NAME": "${file:name}",
-            "WINC_GIST_PUBLIC": "${input:gistPublic}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}",
+            "PLUGIN_FILE_NAME": "${file:name}",
+            "PLUGIN_GIST_PUBLIC": "${input:gistPublic}"
           }
         },
         "in": "background",
@@ -684,7 +684,7 @@
         "args": {
           "default": [
             "-c",
-            "name=$1; pub=$2; src=${3:-}; [ -n \"$WINC_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$WINC_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; [ -n \"$src\" ] || { src=\"$tmp/content\"; cat > \"$src\"; }; [ -s \"$src\" ] || { echo 'There is nothing to upload.' >&2; exit 1; }; [ \"$pub\" = true ] || pub=false; { printf '{\"public\":%s,\"files\":{\"%s\":{\"content\":\"' \"$pub\" \"$(printf '%s' \"$name\" | esc)\"; esc < \"$src\"; [ -n \"$(tail -c 1 \"$src\")\" ] || printf '\\\\n'; printf '\"}}}'; } > \"$tmp/body\"; code=$(api /gists) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; url=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"html_url\" *: *\"(https://gist\\.github\\.com/[^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$url\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; printf '%s' \"$url\"; if [ \"$(uname -s)\" = Darwin ]; then open \"$url\"; else xdg-open \"$url\" >/dev/null; fi",
+            "name=$1; pub=$2; src=${3:-}; [ -n \"$PLUGIN_GITHUB_TOKEN\" ] || { echo 'Set the GitHub token in the plugin settings first.' >&2; exit 1; }; esc() { LC_ALL=C tr -d '\\000-\\010\\013\\016-\\037' | LC_ALL=C sed -e 's/\\\\/\\\\\\\\/g' -e 's/\"/\\\\\"/g' -e \"s/$(printf '\\t')/\\\\\\\\t/g\" -e \"s/$(printf '\\f')/\\\\\\\\f/g\" -e \"s/$(printf '\\r')/\\\\\\\\r/g\" | LC_ALL=C awk '{ printf \"%s%s\", (NR > 1 ? \"\\\\n\" : \"\"), $0 }'; }; tmp=$(mktemp -d) || exit 1; trap 'rm -rf \"$tmp\"' EXIT; api() { printf 'header = \"Authorization: Bearer %s\"\\n' \"$PLUGIN_GITHUB_TOKEN\" | curl -sS --config - -o \"$tmp/resp\" -w '%{http_code}' -X POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' -H 'Content-Type: application/json' --data-binary \"@$tmp/body\" \"https://api.github.com$1\"; }; fail() { m=$(LC_ALL=C grep -o -E '\"message\" *: *\"([^\"\\\\]|\\\\.)*\"' \"$tmp/resp\" | sed -E 's/^\"message\" *: *\"//; s/\"$//; s/\\\\(.)/\\1/g' | awk 'NR > 1 { printf \" \" } { printf \"%s\", $0 }'); echo \"GitHub returned HTTP $1: ${m:-no message}\" >&2; exit 1; }; [ -n \"$src\" ] || { src=\"$tmp/content\"; cat > \"$src\"; }; [ -s \"$src\" ] || { echo 'There is nothing to upload.' >&2; exit 1; }; [ \"$pub\" = true ] || pub=false; { printf '{\"public\":%s,\"files\":{\"%s\":{\"content\":\"' \"$pub\" \"$(printf '%s' \"$name\" | esc)\"; esc < \"$src\"; [ -n \"$(tail -c 1 \"$src\")\" ] || printf '\\\\n'; printf '\"}}}'; } > \"$tmp/body\"; code=$(api /gists) || { echo 'Could not reach api.github.com.' >&2; exit 1; }; [ \"$code\" = 201 ] || fail \"$code\"; url=$(tr ',{' '\\n\\n' < \"$tmp/resp\" | sed -n -E 's#^[[:space:]]*\"html_url\" *: *\"(https://gist\\.github\\.com/[^\"]*)\".*#\\1#p' | head -n 1); [ -n \"$url\" ] || { echo 'GitHub sent an unexpected response.' >&2; exit 1; }; printf '%s' \"$url\"; if [ \"$(uname -s)\" = Darwin ]; then open \"$url\"; else xdg-open \"$url\" >/dev/null; fi",
             "sh",
             "${file:name}",
             "${input:gistPublic}",
@@ -694,18 +694,18 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "if (-not $env:WINC_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ($env:WINC_FILE_PATH) { $c = [IO.File]::ReadAllText($env:WINC_FILE_PATH) } else { $c = (New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd() }; if (-not $c) { [Console]::Error.WriteLine('There is nothing to upload.'); exit 1 }; $n = [string]$env:WINC_FILE_NAME; $body = @{ public = ($env:WINC_GIST_PUBLIC -eq 'true'); files = @{ $n = @{ content = $c } } } | ConvertTo-Json -Depth 4; $p = '/gists'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:WINC_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; [Console]::Out.Write($res.html_url); Start-Process $res.html_url"
+            "if (-not $env:PLUGIN_GITHUB_TOKEN) { [Console]::Error.WriteLine('Set the GitHub token in the plugin settings first.'); exit 1 }; if ($env:PLUGIN_FILE_PATH) { $c = [IO.File]::ReadAllText($env:PLUGIN_FILE_PATH) } else { $c = (New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd() }; if (-not $c) { [Console]::Error.WriteLine('There is nothing to upload.'); exit 1 }; $n = [string]$env:PLUGIN_FILE_NAME; $body = @{ public = ($env:PLUGIN_GIST_PUBLIC -eq 'true'); files = @{ $n = @{ content = $c } } } | ConvertTo-Json -Depth 4; $p = '/gists'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $h = @{ Authorization = 'Bearer ' + $env:PLUGIN_GITHUB_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; try { $res = Invoke-RestMethod -Method Post -Uri ('https://api.github.com' + $p) -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) } catch { $e = $_; $m = ''; try { $j = $e.ErrorDetails.Message | ConvertFrom-Json; $m = (@($j.message) + @($j.errors | ForEach-Object { $_.message })) -join ' ' } catch { }; if (-not $m) { $m = $e.Exception.Message }; [Console]::Error.WriteLine('GitHub returned an error: ' + $m); exit 1 }; [Console]::Out.Write($res.html_url); Start-Process $res.html_url"
           ]
         },
         "env": {
           "default": {
-            "WINC_GITHUB_TOKEN": "${setting:token}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}"
           },
           "windows": {
-            "WINC_GITHUB_TOKEN": "${setting:token}",
-            "WINC_FILE_NAME": "${file:name}",
-            "WINC_GIST_PUBLIC": "${input:gistPublic}",
-            "WINC_FILE_PATH": "${file:path}"
+            "PLUGIN_GITHUB_TOKEN": "${setting:token}",
+            "PLUGIN_FILE_NAME": "${file:name}",
+            "PLUGIN_GIST_PUBLIC": "${input:gistPublic}",
+            "PLUGIN_FILE_PATH": "${file:path}"
           }
         },
         "in": "background",

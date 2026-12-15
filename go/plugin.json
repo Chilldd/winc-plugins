@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.go",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -74,10 +74,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $a = @($env:WINC_ARGS -split '\\s+' | Where-Object { $_ }); go run . @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $a = @($env:PLUGIN_ARGS -split '\\s+' | Where-Object { $_ }); go run . @a; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_ARGS": "${input:runArgs}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_ARGS": "${input:runArgs}" } },
         "cwd": "${file:dir}",
         "in": "terminal",
         "save": "all",
@@ -124,12 +124,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $n = [int]$env:WINC_LINE; $name = $null; $i = 0; foreach ($l in [IO.File]::ReadLines($env:WINC_FILE)) { $i++; if ($i -gt $n) { break }; if ($l -cmatch '^func\\s+((Test|Benchmark|Example|Fuzz)[A-Za-z0-9_]*)') { $name = $Matches[1] } }; if (-not $name) { [Console]::Error.WriteLine('No Test, Benchmark, Example or Fuzz function found at or above line ' + $n); exit 1 }; if ($name.StartsWith('Benchmark')) { $a = @('test', '-run', '^$', '-bench', ('^' + $name + '$'), '.') } else { $a = @('test', '-run', ('^' + $name + '$'), '.') }; Write-Output ('go ' + ($a -join ' ')); go @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $n = [int]$env:PLUGIN_LINE; $name = $null; $i = 0; foreach ($l in [IO.File]::ReadLines($env:PLUGIN_FILE)) { $i++; if ($i -gt $n) { break }; if ($l -cmatch '^func\\s+((Test|Benchmark|Example|Fuzz)[A-Za-z0-9_]*)') { $name = $Matches[1] } }; if (-not $name) { [Console]::Error.WriteLine('No Test, Benchmark, Example or Fuzz function found at or above line ' + $n); exit 1 }; if ($name.StartsWith('Benchmark')) { $a = @('test', '-run', '^$', '-bench', ('^' + $name + '$'), '.') } else { $a = @('test', '-run', ('^' + $name + '$'), '.') }; Write-Output ('go ' + ($a -join ' ')); go @a; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_FILE": "${file:path}", "WINC_LINE": "${file:line}" }
+          "windows": { "PLUGIN_FILE": "${file:path}", "PLUGIN_LINE": "${file:line}" }
         },
         "cwd": "${file:dir}",
         "in": "terminal",

@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.bazel",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -149,10 +149,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $b = 'bazel'; if (Get-Command bazelisk -CommandType Application -ErrorAction SilentlyContinue) { $b = 'bazelisk' }; & $b build $env:WINC_TARGET; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $b = 'bazel'; if (Get-Command bazelisk -CommandType Application -ErrorAction SilentlyContinue) { $b = 'bazelisk' }; & $b build $env:PLUGIN_TARGET; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_TARGET": "${input:target}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_TARGET": "${input:target}" } },
         "cwd": "${project:root}",
         "in": "background",
         "save": "all",
@@ -175,10 +175,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $b = 'bazel'; if (Get-Command bazelisk -CommandType Application -ErrorAction SilentlyContinue) { $b = 'bazelisk' }; & $b run $env:WINC_TARGET; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $b = 'bazel'; if (Get-Command bazelisk -CommandType Application -ErrorAction SilentlyContinue) { $b = 'bazelisk' }; & $b run $env:PLUGIN_TARGET; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_TARGET": "${input:runTarget}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_TARGET": "${input:runTarget}" } },
         "cwd": "${project:root}",
         "in": "terminal",
         "save": "all",

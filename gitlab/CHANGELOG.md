@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Publish to GitLab receives the token and instance address settings again, and on Windows also
+  the project details. Create Merge Request and Check Out Merge Request receive the instance
+  address again, and on Windows Check Out Merge Request also receives the merge request number.
+  Their environment variables now start with `PLUGIN_`, because Winc removes `WINC_` variables
+  before it starts the terminal.
+
 ## 1.2.0
 
 - Clone Project from GitLab: choose one of your projects, listed by the GitLab CLI, and a parent

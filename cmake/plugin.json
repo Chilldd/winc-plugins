@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.cmake",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -298,9 +298,9 @@
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "$LASTEXITCODE = 1; $e = $env:WINC_EXECUTABLE; Set-Location -LiteralPath (Split-Path -Parent $e); & $e; exit $LASTEXITCODE"
+          "$LASTEXITCODE = 1; $e = $env:PLUGIN_EXECUTABLE; Set-Location -LiteralPath (Split-Path -Parent $e); & $e; exit $LASTEXITCODE"
         ],
-        "env": { "WINC_EXECUTABLE": "${input:executable}" },
+        "env": { "PLUGIN_EXECUTABLE": "${input:executable}" },
         "cwd": "${project:root}",
         "in": "terminal",
         "platforms": ["windows"],

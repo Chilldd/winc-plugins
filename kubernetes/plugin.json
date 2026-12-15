@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.kubernetes",
   "name": "%plugin.name%",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -86,10 +86,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; $ctx = [string](kubectl config current-context); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $ns = [string](kubectl config view --minify -o 'jsonpath={..namespace}' 2>$null); if (-not $ns) { $ns = 'default' }; Write-Output ('Context: ' + $ctx); Write-Output ('Default namespace: ' + $ns); Write-Output ('File: ' + $f); Write-Output ''; kubectl apply --dry-run=server -f $f; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output ''; [Console]::Write('Apply to context ' + $ctx + '? Type yes to continue: '); $answer = [Console]::ReadLine(); if ($answer -cne 'yes') { Write-Output 'Not applied.'; exit 1 }; kubectl apply -f $f; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; $ctx = [string](kubectl config current-context); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $ns = [string](kubectl config view --minify -o 'jsonpath={..namespace}' 2>$null); if (-not $ns) { $ns = 'default' }; Write-Output ('Context: ' + $ctx); Write-Output ('Default namespace: ' + $ns); Write-Output ('File: ' + $f); Write-Output ''; kubectl apply --dry-run=server -f $f; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output ''; [Console]::Write('Apply to context ' + $ctx + '? Type yes to continue: '); $answer = [Console]::ReadLine(); if ($answer -cne 'yes') { Write-Output 'Not applied.'; exit 1 }; kubectl apply -f $f; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_FILE": "${file:path}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_FILE": "${file:path}" } },
         "cwd": "${file:dir}",
         "in": "terminal",
         "save": "file",
@@ -124,10 +124,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; $ctx = [string](kubectl config current-context); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $ns = [string](kubectl config view --minify -o 'jsonpath={..namespace}' 2>$null); if (-not $ns) { $ns = 'default' }; Write-Output ('Context: ' + $ctx); Write-Output ('Default namespace: ' + $ns); Write-Output ('File: ' + $f); Write-Output ''; kubectl delete --dry-run=server -f $f; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output ''; [Console]::Write('Delete these objects from context ' + $ctx + '? Type yes to continue: '); $answer = [Console]::ReadLine(); if ($answer -cne 'yes') { Write-Output 'Not deleted.'; exit 1 }; kubectl delete -f $f; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; $ctx = [string](kubectl config current-context); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $ns = [string](kubectl config view --minify -o 'jsonpath={..namespace}' 2>$null); if (-not $ns) { $ns = 'default' }; Write-Output ('Context: ' + $ctx); Write-Output ('Default namespace: ' + $ns); Write-Output ('File: ' + $f); Write-Output ''; kubectl delete --dry-run=server -f $f; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output ''; [Console]::Write('Delete these objects from context ' + $ctx + '? Type yes to continue: '); $answer = [Console]::ReadLine(); if ($answer -cne 'yes') { Write-Output 'Not deleted.'; exit 1 }; kubectl delete -f $f; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_FILE": "${file:path}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_FILE": "${file:path}" } },
         "cwd": "${file:dir}",
         "in": "terminal",
         "save": "file",

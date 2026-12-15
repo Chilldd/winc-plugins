@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.c-cpp",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [{ "kind": "process", "command": "sh" }, { "kind": "process", "command": "powershell" }],
@@ -129,21 +129,21 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; if ($f -clike '*.c') { $c = $env:WINC_CC; $std = $env:WINC_STD_C } else { $c = $env:WINC_CXX; $std = $env:WINC_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:WINC_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:WINC_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:WINC_EXTRA -split '\\s+' | Where-Object { $_ }); $a = @($env:WINC_ARGS -split '\\s+' | Where-Object { $_ }); $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-c-cpp'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:WINC_STEM + '.exe'); & $c ('-std=' + $std) $env:WINC_OPT @w $f -o $o @x; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & $o @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; if ($f -clike '*.c') { $c = $env:PLUGIN_CC; $std = $env:PLUGIN_STD_C } else { $c = $env:PLUGIN_CXX; $std = $env:PLUGIN_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:PLUGIN_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:PLUGIN_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:PLUGIN_EXTRA -split '\\s+' | Where-Object { $_ }); $a = @($env:PLUGIN_ARGS -split '\\s+' | Where-Object { $_ }); $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-c-cpp'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:PLUGIN_STEM + '.exe'); & $c ('-std=' + $std) $env:PLUGIN_OPT @w $f -o $o @x; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & $o @a; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE": "${file:path}",
-            "WINC_STEM": "${file:stem}",
-            "WINC_CC": "${setting:cCompiler}",
-            "WINC_CXX": "${setting:cxxCompiler}",
-            "WINC_STD_C": "${setting:standardC}",
-            "WINC_STD_CXX": "${setting:standardCxx}",
-            "WINC_OPT": "${setting:optimization}",
-            "WINC_WARN": "${setting:warnings}",
-            "WINC_EXTRA": "${setting:extraFlags}"
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_CC": "${setting:cCompiler}",
+            "PLUGIN_CXX": "${setting:cxxCompiler}",
+            "PLUGIN_STD_C": "${setting:standardC}",
+            "PLUGIN_STD_CXX": "${setting:standardCxx}",
+            "PLUGIN_OPT": "${setting:optimization}",
+            "PLUGIN_WARN": "${setting:warnings}",
+            "PLUGIN_EXTRA": "${setting:extraFlags}"
           }
         },
         "cwd": "${file:dir}",
@@ -177,22 +177,22 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; if ($f -clike '*.c') { $c = $env:WINC_CC; $std = $env:WINC_STD_C } else { $c = $env:WINC_CXX; $std = $env:WINC_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:WINC_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:WINC_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:WINC_EXTRA -split '\\s+' | Where-Object { $_ }); $a = @($env:WINC_ARGS -split '\\s+' | Where-Object { $_ }); $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-c-cpp'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:WINC_STEM + '.exe'); & $c ('-std=' + $std) $env:WINC_OPT @w $f -o $o @x; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & $o @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; if ($f -clike '*.c') { $c = $env:PLUGIN_CC; $std = $env:PLUGIN_STD_C } else { $c = $env:PLUGIN_CXX; $std = $env:PLUGIN_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:PLUGIN_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:PLUGIN_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:PLUGIN_EXTRA -split '\\s+' | Where-Object { $_ }); $a = @($env:PLUGIN_ARGS -split '\\s+' | Where-Object { $_ }); $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-c-cpp'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:PLUGIN_STEM + '.exe'); & $c ('-std=' + $std) $env:PLUGIN_OPT @w $f -o $o @x; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & $o @a; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE": "${file:path}",
-            "WINC_STEM": "${file:stem}",
-            "WINC_CC": "${setting:cCompiler}",
-            "WINC_CXX": "${setting:cxxCompiler}",
-            "WINC_STD_C": "${setting:standardC}",
-            "WINC_STD_CXX": "${setting:standardCxx}",
-            "WINC_OPT": "${setting:optimization}",
-            "WINC_WARN": "${setting:warnings}",
-            "WINC_EXTRA": "${setting:extraFlags}",
-            "WINC_ARGS": "${input:runArgs}"
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_CC": "${setting:cCompiler}",
+            "PLUGIN_CXX": "${setting:cxxCompiler}",
+            "PLUGIN_STD_C": "${setting:standardC}",
+            "PLUGIN_STD_CXX": "${setting:standardCxx}",
+            "PLUGIN_OPT": "${setting:optimization}",
+            "PLUGIN_WARN": "${setting:warnings}",
+            "PLUGIN_EXTRA": "${setting:extraFlags}",
+            "PLUGIN_ARGS": "${input:runArgs}"
           }
         },
         "cwd": "${file:dir}",
@@ -251,21 +251,21 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; if ($f -clike '*.c') { $c = $env:WINC_CC; $std = $env:WINC_STD_C } else { $c = $env:WINC_CXX; $std = $env:WINC_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:WINC_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:WINC_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:WINC_EXTRA -split '\\s+' | Where-Object { $_ }); & $c ('-std=' + $std) $env:WINC_OPT @w $f -o ($env:WINC_STEM + '.exe') @x; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; if ($f -clike '*.c') { $c = $env:PLUGIN_CC; $std = $env:PLUGIN_STD_C } else { $c = $env:PLUGIN_CXX; $std = $env:PLUGIN_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:PLUGIN_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:PLUGIN_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:PLUGIN_EXTRA -split '\\s+' | Where-Object { $_ }); & $c ('-std=' + $std) $env:PLUGIN_OPT @w $f -o ($env:PLUGIN_STEM + '.exe') @x; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE": "${file:path}",
-            "WINC_STEM": "${file:stem}",
-            "WINC_CC": "${setting:cCompiler}",
-            "WINC_CXX": "${setting:cxxCompiler}",
-            "WINC_STD_C": "${setting:standardC}",
-            "WINC_STD_CXX": "${setting:standardCxx}",
-            "WINC_OPT": "${setting:optimization}",
-            "WINC_WARN": "${setting:warnings}",
-            "WINC_EXTRA": "${setting:extraFlags}"
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_CC": "${setting:cCompiler}",
+            "PLUGIN_CXX": "${setting:cxxCompiler}",
+            "PLUGIN_STD_C": "${setting:standardC}",
+            "PLUGIN_STD_CXX": "${setting:standardCxx}",
+            "PLUGIN_OPT": "${setting:optimization}",
+            "PLUGIN_WARN": "${setting:warnings}",
+            "PLUGIN_EXTRA": "${setting:extraFlags}"
           }
         },
         "cwd": "${file:dir}",
@@ -298,21 +298,21 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $f = $env:WINC_FILE; if ($f -clike '*.c') { $c = $env:WINC_CC; $std = $env:WINC_STD_C } else { $c = $env:WINC_CXX; $std = $env:WINC_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:WINC_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:WINC_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:WINC_EXTRA -split '\\s+' | Where-Object { $_ }); & $c ('-std=' + $std) @w -fsyntax-only $f @x; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $f = $env:PLUGIN_FILE; if ($f -clike '*.c') { $c = $env:PLUGIN_CC; $std = $env:PLUGIN_STD_C } else { $c = $env:PLUGIN_CXX; $std = $env:PLUGIN_STD_CXX }; if ($c -cnotin @('cc', 'gcc', 'clang', 'c++', 'g++', 'clang++')) { [Console]::Error.WriteLine('unsupported compiler: ' + $c); exit 2 }; $w = @('-Wall'); if ($env:PLUGIN_WARN -eq 'extra') { $w += '-Wextra' } elseif ($env:PLUGIN_WARN -eq 'pedantic') { $w += @('-Wextra', '-Wpedantic') }; $x = @($env:PLUGIN_EXTRA -split '\\s+' | Where-Object { $_ }); & $c ('-std=' + $std) @w -fsyntax-only $f @x; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
           "windows": {
-            "WINC_FILE": "${file:path}",
-            "WINC_STEM": "${file:stem}",
-            "WINC_CC": "${setting:cCompiler}",
-            "WINC_CXX": "${setting:cxxCompiler}",
-            "WINC_STD_C": "${setting:standardC}",
-            "WINC_STD_CXX": "${setting:standardCxx}",
-            "WINC_OPT": "${setting:optimization}",
-            "WINC_WARN": "${setting:warnings}",
-            "WINC_EXTRA": "${setting:extraFlags}"
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_CC": "${setting:cCompiler}",
+            "PLUGIN_CXX": "${setting:cxxCompiler}",
+            "PLUGIN_STD_C": "${setting:standardC}",
+            "PLUGIN_STD_CXX": "${setting:standardCxx}",
+            "PLUGIN_OPT": "${setting:optimization}",
+            "PLUGIN_WARN": "${setting:warnings}",
+            "PLUGIN_EXTRA": "${setting:extraFlags}"
           }
         },
         "cwd": "${file:dir}",

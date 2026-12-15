@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.javascript",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -334,10 +334,10 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $pm = 'npm'; $lock = ''; if (Test-Path -LiteralPath 'pnpm-lock.yaml' -PathType Leaf) { $pm = 'pnpm'; $lock = 'pnpm-lock.yaml' } elseif (Test-Path -LiteralPath 'yarn.lock' -PathType Leaf) { $pm = 'yarn'; $lock = 'yarn.lock' } elseif (Test-Path -LiteralPath 'bun.lock' -PathType Leaf) { $pm = 'bun'; $lock = 'bun.lock' } elseif (Test-Path -LiteralPath 'bun.lockb' -PathType Leaf) { $pm = 'bun'; $lock = 'bun.lockb' }; $a = @('run', $env:WINC_SCRIPT); if ($pm -eq 'bun' -and ($a[0] -eq 'test' -or $a[0] -eq 'start')) { $a = @('run') + $a }; $exe = Get-Command -Name @(($pm + '.exe'), ($pm + '.cmd')) -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $exe) { if ($lock) { Write-Output ($lock + ' found, but ' + $pm + ' is not on PATH.') } else { Write-Output ($pm + ' is not on PATH.') }; exit 127 }; Write-Output ('> ' + $pm + ' ' + ($a -join ' ')); & $exe.Source @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $pm = 'npm'; $lock = ''; if (Test-Path -LiteralPath 'pnpm-lock.yaml' -PathType Leaf) { $pm = 'pnpm'; $lock = 'pnpm-lock.yaml' } elseif (Test-Path -LiteralPath 'yarn.lock' -PathType Leaf) { $pm = 'yarn'; $lock = 'yarn.lock' } elseif (Test-Path -LiteralPath 'bun.lock' -PathType Leaf) { $pm = 'bun'; $lock = 'bun.lock' } elseif (Test-Path -LiteralPath 'bun.lockb' -PathType Leaf) { $pm = 'bun'; $lock = 'bun.lockb' }; $a = @('run', $env:PLUGIN_SCRIPT); if ($pm -eq 'bun' -and ($a[0] -eq 'test' -or $a[0] -eq 'start')) { $a = @('run') + $a }; $exe = Get-Command -Name @(($pm + '.exe'), ($pm + '.cmd')) -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $exe) { if ($lock) { Write-Output ($lock + ' found, but ' + $pm + ' is not on PATH.') } else { Write-Output ($pm + ' is not on PATH.') }; exit 127 }; Write-Output ('> ' + $pm + ' ' + ($a -join ' ')); & $exe.Source @a; exit $LASTEXITCODE"
           ]
         },
-        "env": { "default": {}, "windows": { "WINC_SCRIPT": "${input:script}" } },
+        "env": { "default": {}, "windows": { "PLUGIN_SCRIPT": "${input:script}" } },
         "cwd": "${project:root}",
         "in": "terminal",
         "save": "all",

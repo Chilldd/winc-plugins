@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "winc.java",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "winc": ">=0.2.713",
   "description": "%plugin.description%",
   "permissions": [
@@ -71,12 +71,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $a = @($env:WINC_ARGS -split '\\s+' | Where-Object { $_ }); java $env:WINC_FILE @a; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $a = @($env:PLUGIN_ARGS -split '\\s+' | Where-Object { $_ }); java $env:PLUGIN_FILE @a; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_FILE": "${file:path}", "WINC_ARGS": "${input:runArgs}" }
+          "windows": { "PLUGIN_FILE": "${file:path}", "PLUGIN_ARGS": "${input:runArgs}" }
         },
         "cwd": "${file:dir}",
         "in": "terminal",
@@ -101,12 +101,12 @@
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$LASTEXITCODE = 1; $d = Join-Path (Join-Path ([IO.Path]::GetTempPath()) 'winc-java') $env:WINC_STEM; New-Item -ItemType Directory -Force -Path $d | Out-Null; $root = Split-Path -Parent $env:WINC_FILE; $m = Select-String -LiteralPath $env:WINC_FILE -Pattern '^\\s*package\\s+([^;\\s]+)\\s*;' -CaseSensitive | Select-Object -First 1; if ($m) { foreach ($x in $m.Matches[0].Groups[1].Value.Split('.')) { $root = Split-Path -Parent $root } }; $a = @('-J-Duser.language=en', '-d', $d, '-sourcepath', $root); if ($env:WINC_LINT -eq 'true') { $a += '-Xlint:all' }; javac @a $env:WINC_FILE; exit $LASTEXITCODE"
+            "$LASTEXITCODE = 1; $d = Join-Path (Join-Path ([IO.Path]::GetTempPath()) 'winc-java') $env:PLUGIN_STEM; New-Item -ItemType Directory -Force -Path $d | Out-Null; $root = Split-Path -Parent $env:PLUGIN_FILE; $m = Select-String -LiteralPath $env:PLUGIN_FILE -Pattern '^\\s*package\\s+([^;\\s]+)\\s*;' -CaseSensitive | Select-Object -First 1; if ($m) { foreach ($x in $m.Matches[0].Groups[1].Value.Split('.')) { $root = Split-Path -Parent $root } }; $a = @('-J-Duser.language=en', '-d', $d, '-sourcepath', $root); if ($env:PLUGIN_LINT -eq 'true') { $a += '-Xlint:all' }; javac @a $env:PLUGIN_FILE; exit $LASTEXITCODE"
           ]
         },
         "env": {
           "default": {},
-          "windows": { "WINC_FILE": "${file:path}", "WINC_STEM": "${file:stem}", "WINC_LINT": "${setting:lintAll}" }
+          "windows": { "PLUGIN_FILE": "${file:path}", "PLUGIN_STEM": "${file:stem}", "PLUGIN_LINT": "${setting:lintAll}" }
         },
         "cwd": "${file:dir}",
         "in": "background",
