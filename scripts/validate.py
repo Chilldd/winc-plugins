@@ -147,6 +147,22 @@ def main() -> int:
                 except json.JSONDecodeError as exc:
                     errors.append(f"[{name}] invalid JSON in snippets/{sf.name}: {exc}")
 
+        # Winc removes WINC_ variables before it starts a terminal, so commands must not set them
+        for cmd in manifest.get("contributes", {}).get("commands", []):
+            env = cmd.get("env")
+            env_maps = (
+                [v for v in env.values() if isinstance(v, dict)] or [env]
+                if isinstance(env, dict)
+                else []
+            )
+            reserved = sorted(
+                {key for env_map in env_maps for key in env_map if key.startswith("WINC_")}
+            )
+            if reserved:
+                errors.append(
+                    f"[{name}] command '{cmd.get('id')}' sets reserved environment variables {reserved}"
+                )
+
         # Guard against direct template variable interpolation inside sh -c / powershell -Command
         for cmd in manifest.get("contributes", {}).get("commands", []):
             program = cmd.get("command")
