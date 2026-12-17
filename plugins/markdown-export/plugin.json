@@ -1,0 +1,116 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.markdown-export",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [{ "kind": "process", "command": "pandoc" }],
+  "contributes": {
+    "settings": [
+      {
+        "key": "pdfEngine",
+        "title": "%setting.pdfEngine.title%",
+        "description": "%setting.pdfEngine.description%",
+        "type": "choice",
+        "options": ["xelatex", "lualatex", "pdflatex", "typst", "weasyprint", "wkhtmltopdf"],
+        "optionLabels": [
+          "%setting.pdfEngine.xelatex%",
+          "%setting.pdfEngine.lualatex%",
+          "%setting.pdfEngine.pdflatex%",
+          "%setting.pdfEngine.typst%",
+          "%setting.pdfEngine.weasyprint%",
+          "%setting.pdfEngine.wkhtmltopdf%"
+        ],
+        "default": "xelatex"
+      }
+    ],
+    "commands": [
+      {
+        "id": "export-html",
+        "title": "%command.exportHtml%",
+        "shell": false,
+        "command": "pandoc",
+        "args": [
+          "${file:path}",
+          "--standalone",
+          "--embed-resources",
+          "--metadata",
+          "pagetitle=${file:stem}",
+          "-o",
+          "${file:dir}/${file:stem}.html"
+        ],
+        "cwd": "${file:dir}",
+        "in": "background",
+        "save": "file",
+        "output": { "to": "open", "path": "${file:dir}/${file:stem}.html" },
+        "when": { "languages": ["markdown"] }
+      },
+      {
+        "id": "export-pdf",
+        "title": "%command.exportPdf%",
+        "shell": false,
+        "command": "pandoc",
+        "args": [
+          "${file:path}",
+          "--pdf-engine=${setting:pdfEngine}",
+          "-o",
+          "${file:dir}/${file:stem}.pdf"
+        ],
+        "cwd": "${file:dir}",
+        "in": "background",
+        "save": "file",
+        "output": { "to": "open", "path": "${file:dir}/${file:stem}.pdf" },
+        "when": { "languages": ["markdown"] }
+      },
+      {
+        "id": "export-docx",
+        "title": "%command.exportDocx%",
+        "shell": false,
+        "command": "pandoc",
+        "args": ["${file:path}", "-o", "${file:dir}/${file:stem}.docx"],
+        "cwd": "${file:dir}",
+        "in": "background",
+        "save": "file",
+        "output": { "to": "open", "path": "${file:dir}/${file:stem}.docx" },
+        "when": { "languages": ["markdown"] }
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.markdown-export.export-pdf",
+        "where": "toolbar",
+        "title": "%button.exportPdf%",
+        "icon": "icons/pdf.svg",
+        "when": { "languages": ["markdown"] }
+      },
+      {
+        "command": "winc.markdown-export.export-html",
+        "where": "toolbar",
+        "title": "%button.exportHtml%",
+        "icon": "icons/html.svg",
+        "when": { "languages": ["markdown"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.markdown-export.export-html",
+        "where": ["file", "tab", "editor"],
+        "when": { "languages": ["markdown"] }
+      },
+      {
+        "command": "winc.markdown-export.export-pdf",
+        "where": ["file", "tab", "editor"],
+        "when": { "languages": ["markdown"] }
+      },
+      {
+        "command": "winc.markdown-export.export-docx",
+        "where": ["file", "tab", "editor"],
+        "when": { "languages": ["markdown"] }
+      }
+    ]
+  }
+}

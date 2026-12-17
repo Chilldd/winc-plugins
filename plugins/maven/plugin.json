@@ -1,0 +1,445 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.maven",
+  "name": "%plugin.name%",
+  "version": "1.1.2",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "sh" },
+    { "kind": "process", "command": "powershell" },
+    { "kind": "process", "command": "mvn" },
+    { "kind": "process", "command": "mvn.cmd" },
+    { "kind": "process", "command": "mvnw" },
+    { "kind": "process", "command": "mvnw.cmd" }
+  ],
+  "problemPatterns": {
+    "maven": {
+      "regexp": "^\\[(ERROR|WARNING)\\] ((?:[A-Za-z]:)?[^:\\[\\]\\s][^:\\[\\]]*?):\\[(\\d+),(\\d+)\\] (.*)$",
+      "severity": 1,
+      "file": 2,
+      "line": 3,
+      "column": 4,
+      "message": 5
+    }
+  },
+  "contributes": {
+    "settings": [
+      {
+        "key": "useWrapper",
+        "title": "%setting.useWrapper.title%",
+        "description": "%setting.useWrapper.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "offline",
+        "title": "%setting.offline.title%",
+        "description": "%setting.offline.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "batchMode",
+        "title": "%setting.batchMode.title%",
+        "description": "%setting.batchMode.description%",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "inputs": [
+      {
+        "key": "goals",
+        "title": "%input.goals.title%",
+        "description": "%input.goals.description%",
+        "type": "text",
+        "placeholder": "%input.goals.placeholder%",
+        "pattern": ".*\\S.*",
+        "patternMessage": "%input.goals.patternMessage%"
+      }
+    ],
+    "commands": [
+      {
+        "id": "compile",
+        "title": "%command.compile%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "compile"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "compile"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "test",
+        "title": "%command.test%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "test"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "test"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "package",
+        "title": "%command.package%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "package"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "package"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "install",
+        "title": "%command.install%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "install"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "install"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "clean",
+        "title": "%command.clean%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "clean"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "clean"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] }
+      },
+      {
+        "id": "verify",
+        "title": "%command.verify%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "verify"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "verify"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "run-goal",
+        "title": "%command.runGoal%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "${input:goals}"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "${input:goals}"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "test-class",
+        "title": "%command.testClass%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nr=${4%/}\nrel=${5#\"$r\"/}\ncase $rel in\n  src/test/*|*/src/test/*) ;;\n  *) echo \"Not a test source under src/test: $5\" >&2; exit 2 ;;\nesac\nset -- test \"-Dtest=$6\" -Dsurefire.failIfNoSpecifiedTests=false\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "${project:root}",
+            "${file:path}",
+            "${file:stem}"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $r = ($env:PLUGIN_ROOT -replace '\\\\', '/').TrimEnd('/'); $f = $env:PLUGIN_FILE -replace '\\\\', '/'; $rel = ''; if ($f.StartsWith($r + '/', [StringComparison]::OrdinalIgnoreCase)) { $rel = $f.Substring($r.Length + 1) }; if (-not ($rel -like 'src/test/*' -or $rel -like '*/src/test/*')) { [Console]::Error.WriteLine('Not a test source under src/test: ' + $env:PLUGIN_FILE); exit 2 }; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += 'test', ('-Dtest=' + $env:PLUGIN_STEM), '-Dsurefire.failIfNoSpecifiedTests=false'; if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_ROOT": "${project:root}",
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "extensions": ["java"], "projectFiles": ["pom.xml"] },
+        "problemPattern": "maven"
+      },
+      {
+        "id": "dependency-tree",
+        "title": "%command.dependencyTree%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "w=$1 o=$2 b=$3\nset -f\nset -- $4\nif [ \"$b\" = true ]; then set -- -B -ntp \"$@\"; fi\nif [ \"$o\" = true ]; then set -- -o \"$@\"; fi\nif [ \"$w\" = true ] && [ -f mvnw ]; then\n  if [ -x mvnw ]; then exec ./mvnw \"$@\"; fi\n  exec sh ./mvnw \"$@\"\nfi\nexec mvn \"$@\"",
+            "sh",
+            "${setting:useWrapper}",
+            "${setting:offline}",
+            "${setting:batchMode}",
+            "dependency:tree"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $a = @(); if ($env:PLUGIN_OFFLINE -eq 'true') { $a += '-o' }; if ($env:PLUGIN_BATCH -eq 'true') { $a += '-B', '-ntp' }; $a += @($env:PLUGIN_GOALS -split '\\s+' | Where-Object { $_ -ne '' }); if ($env:PLUGIN_WRAPPER -eq 'true' -and (Test-Path -LiteralPath 'mvnw.cmd' -PathType Leaf)) { & .\\mvnw.cmd @a } else { & mvn @a }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_WRAPPER": "${setting:useWrapper}",
+            "PLUGIN_OFFLINE": "${setting:offline}",
+            "PLUGIN_BATCH": "${setting:batchMode}",
+            "PLUGIN_GOALS": "dependency:tree"
+          }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["pom.xml"] }
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.maven.compile",
+        "where": "toolbar",
+        "title": "%button.compile%",
+        "icon": "icons/build.svg",
+        "when": {
+          "extensions": ["xml", "java", "kt", "scala", "groovy"],
+          "projectFiles": ["pom.xml"]
+        }
+      },
+      {
+        "command": "winc.maven.test",
+        "where": "toolbar",
+        "title": "%button.test%",
+        "icon": "winc:test",
+        "when": {
+          "extensions": ["xml", "java", "kt", "scala", "groovy"],
+          "projectFiles": ["pom.xml"]
+        }
+      },
+      {
+        "command": "winc.maven.run-goal",
+        "where": "toolbar",
+        "title": "%button.runGoal%",
+        "icon": "icons/play-circle.svg",
+        "when": {
+          "extensions": ["xml", "java", "kt", "scala", "groovy"],
+          "projectFiles": ["pom.xml"]
+        }
+      }
+    ],
+    "menus": [
+      { "command": "winc.maven.compile", "where": ["folder"], "title": "%menu.compile%" },
+      { "command": "winc.maven.test", "where": ["folder"], "title": "%menu.test%" },
+      { "command": "winc.maven.package", "where": ["folder"], "title": "%menu.package%" },
+      { "command": "winc.maven.install", "where": ["folder"], "title": "%menu.install%" },
+      { "command": "winc.maven.verify", "where": ["folder"], "title": "%menu.verify%" },
+      { "command": "winc.maven.clean", "where": ["folder"], "title": "%menu.clean%" },
+      { "command": "winc.maven.run-goal", "where": ["folder"], "title": "%menu.runGoal%" },
+      {
+        "command": "winc.maven.dependency-tree",
+        "where": ["folder"],
+        "title": "%menu.dependencyTree%"
+      },
+      {
+        "command": "winc.maven.test-class",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.testClass%",
+        "when": { "extensions": ["java"] }
+      }
+    ]
+  }
+}

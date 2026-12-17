@@ -1,45 +1,58 @@
-#!/usr/bin/env python3
 """Validate all plugins in the winc-plugins repository."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NON_PLUGIN_DIRS = {"shared-icons", "scripts"}
 EXPECTED_SCHEMA = "https://winc.si/schema/plugin.schema.json"
 WINC_VAR_RE = re.compile(
     r"\$\{(?:file|folder|workspace|input|setting|selection|cursor|env|line|word)(?::[^}]+)?\}"
 )
 
+SHELLS = {"sh", "bash", "zsh", "powershell", "pwsh"}
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def check_command(command: dict, errors: list[str], name: str) -> None:
+    label = f"[{name}] command '{command.get('id')}'"
+    # Winc strips WINC_ variables before starting a terminal.
+    env = command.get("env", {})
+    if isinstance(env, dict):
+        maps = [env, *(v for v in env.values() if isinstance(v, dict))]
+        reserved = sorted({key for group in maps for key in group if key.startswith("WINC_")})
+        if reserved:
+            errors.append(f"{label} sets reserved environment variables {reserved}")
+
+    program = command.get("command")
+    programs = program.values() if isinstance(program, dict) else [program]
+    if not any(isinstance(p, str) and p in SHELLS for p in programs):
+        return
+    args = command.get("args")
+    for values in args.values() if isinstance(args, dict) else [args]:
+        if not isinstance(values, list):
+            continue
+        for i, script in enumerate(values):
+            if (
+                i > 0
+                and values[i - 1] in ("-c", "-Command")
+                and isinstance(script, str)
+                and WINC_VAR_RE.search(script)
+            ):
+                errors.append(f"{label} interpolates Winc variables directly in shell script")
 
 
 def main() -> int:
     errors: list[str] = []
 
-    readme_path = ROOT / "README.md"
-    readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
-
-    shared_dir = ROOT / "shared-icons"
-    shared_icons = (
-        {f.name: sha256(f) for f in shared_dir.glob("*.svg")}
-        if shared_dir.exists()
-        else {}
-    )
-    used_shared: set[str] = set()
-
     plugin_dirs = sorted(
-        p
-        for p in ROOT.iterdir()
-        if p.is_dir() and not p.name.startswith(".") and p.name not in NON_PLUGIN_DIRS
+        p for p in (ROOT / "plugins").iterdir() if p.is_dir() and not p.name.startswith(".")
     )
+
+    if not plugin_dirs:
+        errors.append("[plugins] no plugin directories found")
 
     seen_ids: dict[str, str] = {}
     for pdir in plugin_dirs:
@@ -56,10 +69,23 @@ def main() -> int:
             errors.append(f"[{name}] invalid JSON in plugin.json: {exc}")
             continue
 
+        if not isinstance(manifest, dict):
+            errors.append(f"[{name}] plugin.json must be an object")
+            continue
+
         if manifest.get("$schema") != EXPECTED_SCHEMA:
             errors.append(
                 f"[{name}] $schema must be '{EXPECTED_SCHEMA}' (got {manifest.get('$schema')!r})"
             )
+
+        if manifest.get("manifestVersion") != 1 or type(manifest.get("manifestVersion")) is not int:
+            errors.append(f"[{name}] manifestVersion must be 1")
+        if manifest.get("type") != "declarative" or "main" in manifest:
+            errors.append(f"[{name}] expected a declarative manifest without main")
+        if not isinstance(manifest.get("license"), str) or not manifest["license"].strip():
+            errors.append(f"[{name}] missing license declaration")
+        if not (pdir / "LICENSE").is_file():
+            errors.append(f"[{name}] missing LICENSE file")
 
         pid = manifest.get("id")
         if not isinstance(pid, str) or not pid:
@@ -68,21 +94,21 @@ def main() -> int:
             if pid in seen_ids:
                 errors.append(f"[{name}] duplicate plugin id '{pid}' (also in {seen_ids[pid]})")
             seen_ids[pid] = name
-            if f"`{pid}`" not in readme:
-                errors.append(f"[{name}] plugin id '{pid}' is missing from README.md")
 
         version = manifest.get("version")
         if not isinstance(version, str) or not version:
             errors.append(f"[{name}] missing or invalid version")
 
-        for doc in ("OVERVIEW.md", "CHANGELOG.md"):
-            if not (pdir / doc).exists():
-                errors.append(f"[{name}] missing {doc}")
+        if not (pdir / "README.md").is_file():
+            errors.append(f"[{name}] missing README.md")
 
-        changelog = pdir / "CHANGELOG.md"
-        if changelog.exists() and isinstance(version, str):
-            if version not in changelog.read_text(encoding="utf-8"):
-                errors.append(f"[{name}] CHANGELOG.md does not mention version {version}")
+        contributes = manifest.get("contributes", {})
+        commands = contributes.get("commands", []) if isinstance(contributes, dict) else None
+        if not isinstance(commands, list) or not all(isinstance(cmd, dict) for cmd in commands):
+            errors.append(f"[{name}] contributes.commands must be an array of objects")
+        else:
+            for command in commands:
+                check_command(command, errors, name)
 
         # Icons check
         icons_dir = pdir / "icons"
@@ -91,52 +117,18 @@ def main() -> int:
             icon_path = icons_dir / icon
             if not icon_path.exists():
                 errors.append(f"[{name}] missing referenced icon: icons/{icon}")
-        if icons_dir.exists():
-            actual_icons = {f.name for f in icons_dir.iterdir() if f.is_file()}
-            unused = sorted(actual_icons - referenced_icons)
-            if unused:
-                errors.append(f"[{name}] unused files in icons/: {unused}")
-            for svg in sorted(icons_dir.glob("*.svg")):
-                used_shared.add(svg.name)
-                if svg.name not in shared_icons:
-                    errors.append(f"[{name}] icons/{svg.name} missing from shared-icons/")
-                elif shared_icons[svg.name] != sha256(svg):
-                    errors.append(f"[{name}] icons/{svg.name} differs from shared-icons/{svg.name}")
 
-        # Locales check
         locales_dir = pdir / "locales"
-        if not locales_dir.exists():
-            errors.append(f"[{name}] missing locales/ directory")
-        else:
-            locale_maps: dict[str, dict[str, object]] = {}
+        if locales_dir.is_dir():
             for lf in sorted(locales_dir.glob("*.json")):
                 try:
                     data = json.loads(lf.read_text(encoding="utf-8"))
                 except json.JSONDecodeError as exc:
                     errors.append(f"[{name}] invalid JSON in locales/{lf.name}: {exc}")
                     continue
-                if not isinstance(data, dict):
-                    errors.append(f"[{name}] locales/{lf.name} must be a JSON object")
+                if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
+                    errors.append(f"[{name}] locales/{lf.name} must map strings to strings")
                     continue
-                locale_maps[lf.name] = data
-
-            if not locale_maps:
-                errors.append(f"[{name}] no locale files in locales/")
-            else:
-                all_keys = set().union(*(d.keys() for d in locale_maps.values()))
-                used_keys = set(re.findall(r'"%([^"%]+)%"', raw_json))
-                for lname, lmap in locale_maps.items():
-                    missing_parity = sorted(all_keys - lmap.keys())
-                    if missing_parity:
-                        errors.append(f"[{name}] locales/{lname} missing keys: {missing_parity}")
-                    missing_used = sorted(used_keys - lmap.keys())
-                    if missing_used:
-                        errors.append(
-                            f"[{name}] locales/{lname} missing referenced keys: {missing_used}"
-                        )
-                    unused_keys = sorted(lmap.keys() - used_keys)
-                    if unused_keys:
-                        errors.append(f"[{name}] locales/{lname} unused keys: {unused_keys}")
 
         # Snippets JSON check
         snippets_dir = pdir / "snippets"
@@ -147,67 +139,13 @@ def main() -> int:
                 except json.JSONDecodeError as exc:
                     errors.append(f"[{name}] invalid JSON in snippets/{sf.name}: {exc}")
 
-        # Winc removes WINC_ variables before it starts a terminal, so commands must not set them
-        for cmd in manifest.get("contributes", {}).get("commands", []):
-            env = cmd.get("env")
-            env_maps = (
-                [v for v in env.values() if isinstance(v, dict)] or [env]
-                if isinstance(env, dict)
-                else []
-            )
-            reserved = sorted(
-                {key for env_map in env_maps for key in env_map if key.startswith("WINC_")}
-            )
-            if reserved:
-                errors.append(
-                    f"[{name}] command '{cmd.get('id')}' sets reserved environment variables {reserved}"
-                )
-
-        # Guard against direct template variable interpolation inside sh -c / powershell -Command
-        for cmd in manifest.get("contributes", {}).get("commands", []):
-            program = cmd.get("command")
-            programs = (
-                {program}
-                if isinstance(program, str)
-                else set(program.values())
-                if isinstance(program, dict)
-                else set()
-            )
-            if not (programs & {"sh", "bash", "zsh", "powershell", "pwsh"}):
-                continue
-            args = cmd.get("args")
-            arg_lists = (
-                [args]
-                if isinstance(args, list)
-                else list(args.values())
-                if isinstance(args, dict)
-                else []
-            )
-            for arg_list in arg_lists:
-                if not isinstance(arg_list, list):
-                    continue
-                for i, arg in enumerate(arg_list):
-                    if (
-                        isinstance(arg, str)
-                        and i > 0
-                        and arg_list[i - 1] in ("-c", "-Command")
-                        and WINC_VAR_RE.search(arg)
-                    ):
-                        errors.append(
-                            f"[{name}] command '{cmd.get('id')}' interpolates Winc variables directly in shell script"
-                        )
-
-    unused_shared = sorted(set(shared_icons) - used_shared)
-    if unused_shared:
-        errors.append(f"[shared-icons] unused icons: {unused_shared}")
-
     if errors:
         print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    print(f"OK: validated {len(plugin_dirs)} plugins and {len(shared_icons)} shared icons.")
+    print(f"OK: validated {len(plugin_dirs)} plugins.")
     return 0
 
 

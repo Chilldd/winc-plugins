@@ -1,0 +1,134 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.mpi",
+  "name": "%plugin.name%",
+  "version": "1.1.2",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "sh" },
+    { "kind": "process", "command": "powershell" },
+    { "kind": "process", "command": "mpicc" },
+    { "kind": "process", "command": "mpicxx" },
+    { "kind": "process", "command": "mpirun" },
+    { "kind": "process", "command": "mpiexec" }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "processes",
+        "title": "%setting.processes.title%",
+        "description": "%setting.processes.description%",
+        "type": "number",
+        "default": 4,
+        "min": 1,
+        "integer": true
+      },
+      {
+        "key": "oversubscribe",
+        "title": "%setting.oversubscribe.title%",
+        "description": "%setting.oversubscribe.description%",
+        "type": "boolean",
+        "default": false
+      }
+    ],
+    "inputs": [
+      {
+        "key": "np",
+        "title": "%input.np.title%",
+        "description": "%input.np.description%",
+        "type": "number",
+        "default": "${setting:processes}",
+        "min": 1,
+        "integer": true
+      },
+      {
+        "key": "executable",
+        "title": "%input.executable.title%",
+        "description": "%input.executable.description%",
+        "type": "file"
+      }
+    ],
+    "commands": [
+      {
+        "id": "compile-run",
+        "title": "%command.compileRun%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "f=$1; s=$2; case $f in *.c) c=mpicc ;; *) c=mpicxx ;; esac; d=${TMPDIR:-/tmp}; d=${d%/}/winc-mpi; mkdir -p \"$d\" || exit; \"$c\" \"$f\" -o \"$d/$s\" || exit; if [ \"$4\" = true ]; then exec mpirun --oversubscribe -np \"$3\" \"$d/$s\"; else exec mpirun -np \"$3\" \"$d/$s\"; fi",
+            "sh",
+            "${file:path}",
+            "${file:stem}",
+            "${input:np}",
+            "${setting:oversubscribe}"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; if ($env:PLUGIN_FILE -clike '*.c') { $c = 'mpicc' } else { $c = 'mpicxx' }; $d = Join-Path ([IO.Path]::GetTempPath()) 'winc-mpi'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $o = Join-Path $d ($env:PLUGIN_STEM + '.exe'); & $c $env:PLUGIN_FILE -o $o; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; mpiexec -n $env:PLUGIN_NP $o; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": {
+            "PLUGIN_FILE": "${file:path}",
+            "PLUGIN_STEM": "${file:stem}",
+            "PLUGIN_NP": "${input:np}"
+          }
+        },
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["c", "cpp", "cc", "cxx", "c++"] }
+      },
+      {
+        "id": "run-executable",
+        "title": "%command.runExecutable%",
+        "shell": false,
+        "command": "mpirun",
+        "args": ["-np", "${input:np}", "${input:executable}"],
+        "in": "terminal",
+        "platforms": ["macos", "linux"],
+        "when": { "settings": { "oversubscribe": false } }
+      },
+      {
+        "id": "run-executable",
+        "title": "%command.runExecutable%",
+        "shell": false,
+        "command": "mpiexec",
+        "args": ["-n", "${input:np}", "${input:executable}"],
+        "in": "terminal",
+        "platforms": ["windows"]
+      },
+      {
+        "id": "run-executable",
+        "title": "%command.runExecutable%",
+        "shell": false,
+        "command": "mpirun",
+        "args": ["--oversubscribe", "-np", "${input:np}", "${input:executable}"],
+        "in": "terminal",
+        "platforms": ["macos", "linux"],
+        "when": { "settings": { "oversubscribe": true } }
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.mpi.compile-run",
+        "where": "toolbar",
+        "title": "%button.compileRun%",
+        "icon": "icons/network.svg",
+        "when": { "extensions": ["c", "cpp", "cc", "cxx", "c++"] }
+      }
+    ],
+    "menus": [
+      { "command": "winc.mpi.compile-run", "where": ["file", "tab", "editor"] },
+      { "command": "winc.mpi.run-executable", "where": ["folder"] }
+    ]
+  }
+}

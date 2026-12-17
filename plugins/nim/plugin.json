@@ -1,0 +1,112 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.nim",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [{ "kind": "process", "command": "nim" }, { "kind": "process", "command": "nimble" }],
+  "problemPatterns": {
+    "run": [
+      {
+        "regexp": "^\\s*((?:[A-Za-z]:)?[^():]*?\\.nims?)\\((\\d+), (\\d+)\\):? (?:(Error|Warning|Hint): )?(.*?)(?: \\[(\\w+)\\])?$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 4,
+        "message": 5,
+        "code": 6
+      },
+      {
+        "regexp": "^((?:[A-Za-z]:)?[^():\\s][^():]*?\\.nims?)\\((\\d+)\\)\\s+(\\S.*)$",
+        "file": 1,
+        "line": 2,
+        "message": 3
+      }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "nim",
+        "args": ["r", "--hints:off", "${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["nim"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "nimble-build",
+        "title": "%command.nimbleBuild%",
+        "shell": false,
+        "command": "nimble",
+        "args": ["build"],
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["*.nimble"] },
+        "problemPattern": {
+          "regexp": "^\\s*((?:[A-Za-z]:)?[^():]*?\\.nims?)\\((\\d+), (\\d+)\\):? (?:(Error|Warning|Hint): )?(.*?)(?: \\[(\\w+)\\])?$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5,
+          "code": 6
+        }
+      },
+      {
+        "id": "nimble-test",
+        "title": "%command.nimbleTest%",
+        "shell": false,
+        "command": "nimble",
+        "args": ["test"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["*.nimble"] },
+        "problemPattern": "run"
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.nim.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": { "extensions": ["nim"] }
+      },
+      {
+        "command": "winc.nim.nimble-build",
+        "where": "toolbar",
+        "title": "%button.nimbleBuild%",
+        "icon": "icons/build.svg",
+        "when": { "extensions": ["nim"], "projectFiles": ["*.nimble"] }
+      },
+      {
+        "command": "winc.nim.nimble-test",
+        "where": "toolbar",
+        "title": "%button.nimbleTest%",
+        "icon": "winc:test",
+        "when": { "extensions": ["nim"], "projectFiles": ["*.nimble"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.nim.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["nim"] }
+      },
+      { "command": "winc.nim.nimble-build", "where": ["folder"], "title": "%menu.nimbleBuild%" },
+      { "command": "winc.nim.nimble-test", "where": ["folder"], "title": "%menu.nimbleTest%" }
+    ]
+  }
+}
