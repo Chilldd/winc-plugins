@@ -1,0 +1,124 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.bun",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [{ "kind": "process", "command": "bun" }],
+  "problemPatterns": {
+    "stack-trace": [
+      {
+        "regexp": "^\\s+(at (?:.*? \\()?(?:file://)?/?([A-Za-z]:[\\\\/][^:()]*|/[^:()]*):(\\d+):(\\d+)\\)?)$",
+        "file": 2,
+        "line": 3,
+        "column": 4,
+        "message": 1
+      },
+      {
+        "regexp": "^((?:file://)?/?([A-Za-z]:[\\\\/][^:()]*|/[^:()]*):(\\d+))$",
+        "file": 2,
+        "line": 3,
+        "message": 1
+      }
+    ]
+  },
+  "contributes": {
+    "inputs": [
+      {
+        "key": "script",
+        "title": "%input.script.title%",
+        "description": "%input.script.description%",
+        "type": "text",
+        "placeholder": "%input.script.placeholder%",
+        "pattern": "[^\\s-]\\S*",
+        "patternMessage": "%input.script.patternMessage%"
+      }
+    ],
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "bun",
+        "args": ["run", "${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx"] },
+        "problemPattern": "stack-trace"
+      },
+      {
+        "id": "test",
+        "title": "%command.test%",
+        "shell": false,
+        "command": "bun",
+        "args": ["test"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["bun.lock", "bun.lockb"] },
+        "problemPattern": "stack-trace"
+      },
+      {
+        "id": "install",
+        "title": "%command.install%",
+        "shell": false,
+        "command": "bun",
+        "args": ["install"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["bun.lock", "bun.lockb"] }
+      },
+      {
+        "id": "run-script",
+        "title": "%command.runScript%",
+        "shell": false,
+        "command": "bun",
+        "args": ["run", "${input:script}"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["bun.lock", "bun.lockb"] },
+        "problemPattern": "stack-trace"
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.bun.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": {
+          "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx"],
+          "projectFiles": ["bun.lock", "bun.lockb"]
+        }
+      },
+      {
+        "command": "winc.bun.test",
+        "where": "toolbar",
+        "title": "%button.test%",
+        "icon": "winc:test",
+        "when": {
+          "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx"],
+          "projectFiles": ["bun.lock", "bun.lockb"]
+        }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.bun.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx"] }
+      },
+      { "command": "winc.bun.test", "where": ["folder"], "title": "%menu.test%" },
+      { "command": "winc.bun.install", "where": ["folder"], "title": "%menu.install%" },
+      { "command": "winc.bun.run-script", "where": ["folder"], "title": "%menu.runScript%" }
+    ]
+  }
+}

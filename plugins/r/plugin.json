@@ -1,0 +1,135 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.r",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "Rscript" },
+    { "kind": "process", "command": "R" }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "Rscript",
+        "args": ["${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["r"] },
+        "problemPattern": [
+          {
+            "regexp": "^(?:Error[^:]*: )?((?:[A-Za-z]:)?[^:\\s][^:]*\\.[Rr]):(\\d+):(\\d+): (.+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          },
+          {
+            "regexp": "^\\S* ?(Failure|Error|Warning) \\('?([^'()]+\\.[Rr]):(\\d+):(\\d+)'?\\): (.*?)[ ─]*$",
+            "severity": 1,
+            "file": 2,
+            "line": 3,
+            "column": 4,
+            "message": 5
+          }
+        ]
+      },
+      {
+        "id": "console",
+        "title": "%command.console%",
+        "shell": false,
+        "command": "R",
+        "in": "terminal"
+      },
+      {
+        "id": "install-dependencies",
+        "title": "%command.installDependencies%",
+        "shell": false,
+        "command": "Rscript",
+        "args": ["-e", "renv::restore()"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["renv.lock"] }
+      },
+      {
+        "id": "render",
+        "title": "%command.render%",
+        "shell": false,
+        "command": "Rscript",
+        "args": ["-e", "rmarkdown::render(commandArgs(trailingOnly = TRUE)[1])", "${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["rmd"] },
+        "problemPattern": [
+          {
+            "regexp": "^(Quitting from lines (\\d+)-(\\d+)(?: \\[[^\\]]*\\])? \\((.+)\\))\\s*$",
+            "message": 1,
+            "line": 2,
+            "endLine": 3,
+            "file": 4
+          },
+          {
+            "regexp": "^(Quitting from (.+?\\.[Rr]md):(\\d+)(?:-(\\d+))?(?: \\[[^\\]]*\\])?)\\s*$",
+            "message": 1,
+            "file": 2,
+            "line": 3,
+            "endLine": 4
+          },
+          {
+            "regexp": "^(?:Error[^:]*: )?((?:[A-Za-z]:)?[^:\\s][^:]*\\.[Rr](?:md)?):(\\d+):(\\d+): (.+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          }
+        ]
+      }
+    ],
+    "keybindings": [{ "key": "ctrl+alt+n", "command": "winc.r.run-file", "language": "r" }],
+    "buttons": [
+      {
+        "command": "winc.r.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": { "languages": ["r"] }
+      },
+      {
+        "command": "winc.r.render",
+        "where": "toolbar",
+        "title": "%button.render%",
+        "icon": "icons/export.svg",
+        "when": { "extensions": ["rmd"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.r.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["r"] }
+      },
+      {
+        "command": "winc.r.render",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.render%",
+        "when": { "extensions": ["rmd"] }
+      },
+      {
+        "command": "winc.r.install-dependencies",
+        "where": ["folder"],
+        "title": "%menu.installDependencies%"
+      }
+    ]
+  }
+}

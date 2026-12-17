@@ -4,25 +4,24 @@ Declarative plugins for [Winc](https://github.com/DEEIX-AI/Winc) that add run bu
 test commands, problem matching and project tools for popular languages and toolchains.
 
 The plugins call the tools you already have, such as compilers, package managers, `git` and
-`curl`. They never download or install anything themselves. Each plugin folder has an
-`OVERVIEW.md` that lists the programs it needs and how to install them on macOS, Linux and
+`curl`. They never download or install anything themselves. Each plugin folder has a
+`README.md` that lists the programs it needs and how to install them on macOS, Linux and
 Windows.
 
 [中文说明](#中文说明)
 
 ## Install
 
-1. In Winc, open **Settings > Plugins**.
-2. Choose **Add plugin > Install from Git URL** and enter
-   `https://github.com/DEEIX-AI/winc-plugins`.
-3. Winc lists every plugin in this repository. Keep the ones you want selected and choose
-   **Install**.
-4. Turn on the installed plugins and approve the programs each one asks to start.
+Use a Winc build that supports the [v1 plugin layout](https://github.com/DEEIX-AI/winc-registry/blob/main/docs/plugins/README.md).
 
-You can also find this repository under **Community plugins** on the same page, or download it
-as a `.zip` and choose **Add plugin > Choose ZIP Archive**.
+1. In Winc, open **Settings > Plugins > Browse**.
+2. Find the plugin you need and choose **Install**.
+3. Enable the installed plugin and approve the programs it asks to start.
 
-Requires Winc 0.2.713 or later (`0.2.720` or later for GitHub and GitLab).
+Winc installs the version listed in its official catalog and checks updates against that
+catalog. Installing this source repository directly from a Git URL follows its default
+branch and bypasses the catalog’s pinned versions and lifecycle notices. Use direct Git, ZIP
+or folder installation when testing plugin source changes.
 
 ## Plugins
 
@@ -92,19 +91,24 @@ for example `Cargo.toml` or `pom.xml`.
 
 ```text
 winc-plugins/
-├── python/
-│   ├── plugin.json
-│   ├── OVERVIEW.md
-│   ├── CHANGELOG.md
-│   ├── locales/
-│   └── icons/
-├── rust/
-└── shared-icons/   source icons used by the plugins
+├── plugins/
+│   ├── python/
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── LICENSE
+│   │   ├── CHANGELOG.md
+│   │   ├── locales/
+│   │   └── icons/
+│   └── rust/
 ```
 
-Each plugin is an independent folder with its own id, version and changelog. `shared-icons/`
-holds the source SVG icons in the Winc style. Plugins copy the icons they use into their own
-`icons/` folder.
+Each plugin lives in `plugins/<directory>/` with its own manifest, `README.md`, license and version. Translated READMEs and changelogs are optional. Icons used by a plugin are kept in its own `icons/` folder.
+
+Run `python3 scripts/validate.py` to check the official plugins. The check focuses on required files, manifest structure and referenced files. It does not establish that a plugin is safe or its license is valid.
+
+Run `winc plugin check .` from the repository root to check all plugins with Winc’s runtime
+validation, or `winc plugin check plugins/python` to check one plugin. To create a ZIP for a
+single plugin, use `winc plugin pack plugins/python`.
 
 ## License
 
@@ -116,18 +120,24 @@ holds the source SVG icons in the Winc style. Plugins copy the icons they use in
 构建与测试命令、问题定位和项目工具。
 
 插件只调用本机已有的程序，例如编译器、包管理器、`git` 和 `curl`，自身不会下载或安装任何内容。
-每个插件目录中的 `OVERVIEW.md` 列出它需要的程序，以及在 macOS、Linux 和 Windows 上的安装方法。
+
+每个插件目录中的 `README.md` 列出它需要的程序，以及在 macOS、Linux 和 Windows 上的安装方法。
+插件介绍翻译和更新日志可按需提供。运行 `python3 scripts/validate.py` 可检查必要文件、清单结构和引用文件，检查通过不代表插件安全或许可证授权有效。
 
 ### 安装
 
-1. 在 Winc 中打开「设置 → 插件」。
-2. 选择「添加插件 → 从 Git 地址安装」，输入 `https://github.com/DEEIX-AI/winc-plugins`。
-3. Winc 列出本仓库中的全部插件，保留需要的插件并选择「安装」。
-4. 开启已安装的插件，并批准它要启动的程序。
+请使用支持 [v1 插件规范](https://github.com/DEEIX-AI/winc-registry/blob/main/docs/plugins/README.zh-CN.md) 的 Winc 版本。
 
-也可以在同一页的「社区插件」中找到本仓库，或者下载 `.zip` 压缩包后选择「添加插件 → 选择 ZIP 压缩包」。
+1. 在 Winc 中打开「设置 → 插件 → 浏览」。
+2. 找到需要的插件并选择「安装」。
+3. 启用插件，并批准它申请启动的程序。
 
-需要 Winc 0.2.713 或更高版本（GitHub 和 GitLab 插件需要 `0.2.720` 或更高版本）。
+Winc 按官方插件列表中的版本安装和检查更新，并提示插件弃用、下架或封禁。
+测试源码时可从 Git、ZIP 或本地文件夹安装。从 Git 安装的插件跟随仓库默认分支更新，不接收官方列表的状态提示。
+
+在仓库根目录运行 `winc plugin check .`，可使用 Winc 的运行时校验检查全部插件，
+也可运行 `winc plugin check plugins/python` 检查单个插件。
+使用 `winc plugin pack plugins/python` 可打包单个插件。
 
 ### 插件
 

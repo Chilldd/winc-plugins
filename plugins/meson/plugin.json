@@ -1,0 +1,201 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.meson",
+  "name": "%plugin.name%",
+  "version": "1.1.2",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "meson" },
+    { "kind": "process", "command": "sh" },
+    { "kind": "process", "command": "powershell" }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "buildDir",
+        "title": "%setting.buildDir.title%",
+        "description": "%setting.buildDir.description%",
+        "type": "string",
+        "default": "build",
+        "pattern": "[A-Za-z0-9_](?:[A-Za-z0-9_.+-]*[A-Za-z0-9_+-])?(?:/[A-Za-z0-9_](?:[A-Za-z0-9_.+-]*[A-Za-z0-9_+-])?)*",
+        "patternMessage": "%setting.buildDir.patternMessage%"
+      },
+      {
+        "key": "buildType",
+        "title": "%setting.buildType.title%",
+        "description": "%setting.buildType.description%",
+        "type": "choice",
+        "options": ["debug", "debugoptimized", "release", "minsize", "plain"],
+        "optionLabels": [
+          "%setting.buildType.debug%",
+          "%setting.buildType.debugoptimized%",
+          "%setting.buildType.release%",
+          "%setting.buildType.minsize%",
+          "%setting.buildType.plain%"
+        ],
+        "default": "debug"
+      }
+    ],
+    "commands": [
+      {
+        "id": "setup",
+        "title": "%command.setup%",
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": [
+            "-c",
+            "if [ -f \"$1/meson-private/coredata.dat\" ]; then\n  exec meson setup --reconfigure \"$1\" \"--buildtype=$2\"\nfi\nexec meson setup \"$1\" \"--buildtype=$2\"",
+            "sh",
+            "${setting:buildDir}",
+            "${setting:buildType}"
+          ],
+          "windows": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$LASTEXITCODE = 1; $d = $env:PLUGIN_BUILD_DIR; $t = '--buildtype=' + $env:PLUGIN_BUILD_TYPE; if (Test-Path -LiteralPath (Join-Path $d 'meson-private\\coredata.dat')) { meson setup --reconfigure $d $t } else { meson setup $d $t }; exit $LASTEXITCODE"
+          ]
+        },
+        "env": {
+          "default": {},
+          "windows": { "PLUGIN_BUILD_DIR": "${setting:buildDir}", "PLUGIN_BUILD_TYPE": "${setting:buildType}" }
+        },
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["meson.build"] },
+        "problemPattern": {
+          "regexp": "^(.+?):(\\d+):\\d+: (ERROR|WARNING): (.*)$",
+          "file": 1,
+          "line": 2,
+          "severity": 3,
+          "message": 4
+        }
+      },
+      {
+        "id": "compile",
+        "title": "%command.compile%",
+        "shell": false,
+        "command": "meson",
+        "args": ["compile"],
+        "cwd": "${project:root}/${setting:buildDir}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["meson.build"] },
+        "problemPattern": [
+          "winc:gcc",
+          {
+            "regexp": "^\\s*(?:\\d+>)?((?:[A-Za-z]:)?[^:(]+?)\\((\\d+)(?:,(\\d+))?\\)\\s*: (?:fatal )?(error|warning)(?: ([A-Za-z]+\\d+))?: (.*?)(?: \\[[^\\]]*\\])?$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "code": 5,
+            "message": 6
+          },
+          {
+            "regexp": "^(.+?):(\\d+):\\d+: (ERROR|WARNING): (.*)$",
+            "file": 1,
+            "line": 2,
+            "severity": 3,
+            "message": 4
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "title": "%command.test%",
+        "shell": false,
+        "command": "meson",
+        "args": ["test", "--print-errorlogs"],
+        "cwd": "${project:root}/${setting:buildDir}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["meson.build"] },
+        "problemPattern": [
+          "winc:gcc",
+          {
+            "regexp": "^(?:[^\\s:]+: )?((?:[A-Za-z]:)?[^\\s:]+\\.(?:c|cc|cpp|cxx|c\\+\\+|h|hh|hpp|hxx|m|mm)):(\\d+):(?:(\\d+):)? (.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          },
+          {
+            "regexp": "^(.+?):(\\d+):\\d+: (ERROR|WARNING): (.*)$",
+            "file": 1,
+            "line": 2,
+            "severity": 3,
+            "message": 4
+          },
+          {
+            "regexp": "^(Assertion failed: .*), file (.+), line (\\d+)\\.?$",
+            "file": 2,
+            "line": 3,
+            "message": 1
+          }
+        ]
+      },
+      {
+        "id": "introspect-targets",
+        "title": "%command.introspectTargets%",
+        "shell": false,
+        "command": "meson",
+        "args": ["introspect", "--targets", "--indent"],
+        "cwd": "${project:root}/${setting:buildDir}",
+        "in": "background",
+        "output": { "to": "newDocument", "language": "json" },
+        "when": { "projectFiles": ["meson.build"] }
+      }
+    ],
+    "buttons": [
+      {
+        "command": "winc.meson.setup",
+        "where": "toolbar",
+        "title": "%button.setup%",
+        "icon": "icons/wrench.svg",
+        "when": {
+          "fileNames": ["meson.build", "meson_options.txt", "meson.options"],
+          "projectFiles": ["meson.build"]
+        }
+      },
+      {
+        "command": "winc.meson.compile",
+        "where": "toolbar",
+        "title": "%button.compile%",
+        "icon": "icons/build.svg",
+        "when": {
+          "fileNames": ["meson.build", "meson_options.txt", "meson.options"],
+          "projectFiles": ["meson.build"]
+        }
+      },
+      {
+        "command": "winc.meson.test",
+        "where": "toolbar",
+        "title": "%button.test%",
+        "icon": "winc:test",
+        "when": {
+          "fileNames": ["meson.build", "meson_options.txt", "meson.options"],
+          "projectFiles": ["meson.build"]
+        }
+      },
+      {
+        "command": "winc.meson.compile",
+        "where": "toolbar",
+        "title": "%button.compile%",
+        "icon": "icons/build.svg",
+        "when": { "languages": ["c", "cpp"], "projectFiles": ["meson.build"] }
+      }
+    ],
+    "menus": [
+      { "command": "winc.meson.setup", "where": ["folder"] },
+      { "command": "winc.meson.compile", "where": ["folder"] },
+      { "command": "winc.meson.test", "where": ["folder"] },
+      { "command": "winc.meson.introspect-targets", "where": ["folder"] }
+    ]
+  }
+}

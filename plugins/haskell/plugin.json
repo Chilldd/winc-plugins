@@ -1,0 +1,211 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.haskell",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "runghc" },
+    { "kind": "process", "command": "cabal" },
+    { "kind": "process", "command": "stack" }
+  ],
+  "problemPatterns": {
+    "build": [
+      {
+        "regexp": "^(?:\\S+> )?((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):(\\d+):(\\d+)(?:-\\d+)?: ((error|warning):?(?: \\[(GHC-\\d+)\\])?.*)$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 5,
+        "code": 6,
+        "message": 4
+      },
+      {
+        "regexp": "^(?:\\S+> )?((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):\\((\\d+),(\\d+)\\)-\\(\\d+,\\d+\\): ((error|warning):?(?: \\[(GHC-\\d+)\\])?.*)$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 5,
+        "code": 6,
+        "message": 4
+      }
+    ],
+    "run": [
+      {
+        "regexp": "^(?:\\S+> )?\\s*(((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):(\\d+):(\\d+)(?:-\\d+)?:.*)$",
+        "file": 2,
+        "line": 3,
+        "column": 4,
+        "message": 1
+      },
+      {
+        "regexp": "^(?:\\S+> )?\\s*(((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):\\((\\d+),(\\d+)\\)-\\(\\d+,\\d+\\):.*)$",
+        "file": 2,
+        "line": 3,
+        "column": 4,
+        "message": 1
+      },
+      {
+        "regexp": "^(?:\\S+> )?\\s+(\\S+, called at ((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs)):(\\d+):(\\d+) in \\S+)$",
+        "file": 2,
+        "line": 3,
+        "column": 4,
+        "message": 1
+      }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "runghc",
+        "args": ["${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["hs", "lhs"] },
+        "problemPattern": [
+          {
+            "regexp": "^(?:\\S+> )?\\s*(((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):(\\d+):(\\d+)(?:-\\d+)?:.*)$",
+            "file": 2,
+            "line": 3,
+            "column": 4,
+            "message": 1
+          },
+          {
+            "regexp": "^(?:\\S+> )?\\s*(((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:hs|lhs|hs-boot)):\\((\\d+),(\\d+)\\)-\\(\\d+,\\d+\\):.*)$",
+            "file": 2,
+            "line": 3,
+            "column": 4,
+            "message": 1
+          },
+          {
+            "regexp": "^\\s+(\\S+, called at ((?:/|[A-Za-z]:[\\\\/])[^:]*?\\.(?:hs|lhs)):(\\d+):(\\d+) in \\S+)$",
+            "file": 2,
+            "line": 3,
+            "column": 4,
+            "message": 1
+          }
+        ]
+      },
+      {
+        "id": "cabal-build",
+        "title": "%command.cabalBuild%",
+        "shell": false,
+        "command": "cabal",
+        "args": ["build"],
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["*.cabal", "cabal.project"] },
+        "problemPattern": "build"
+      },
+      {
+        "id": "cabal-run",
+        "title": "%command.cabalRun%",
+        "shell": false,
+        "command": "cabal",
+        "args": ["run"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["*.cabal", "cabal.project"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "cabal-test",
+        "title": "%command.cabalTest%",
+        "shell": false,
+        "command": "cabal",
+        "args": ["test", "--test-show-details=direct"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["*.cabal", "cabal.project"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "stack-build",
+        "title": "%command.stackBuild%",
+        "shell": false,
+        "command": "stack",
+        "args": ["build"],
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["stack.yaml"] },
+        "problemPattern": "build"
+      },
+      {
+        "id": "stack-run",
+        "title": "%command.stackRun%",
+        "shell": false,
+        "command": "stack",
+        "args": ["run"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["stack.yaml"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "stack-test",
+        "title": "%command.stackTest%",
+        "shell": false,
+        "command": "stack",
+        "args": ["test"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["stack.yaml"] },
+        "problemPattern": "run"
+      }
+    ],
+    "keybindings": [
+      { "key": "ctrl+alt+n", "command": "winc.haskell.run-file", "language": "haskell" }
+    ],
+    "buttons": [
+      {
+        "command": "winc.haskell.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": { "languages": ["haskell"] }
+      },
+      {
+        "command": "winc.haskell.cabal-build",
+        "where": "toolbar",
+        "title": "%button.cabalBuild%",
+        "icon": "icons/build.svg",
+        "when": { "languages": ["haskell"], "projectFiles": ["*.cabal", "cabal.project"] }
+      },
+      {
+        "command": "winc.haskell.cabal-test",
+        "where": "toolbar",
+        "title": "%button.cabalTest%",
+        "icon": "winc:test",
+        "when": { "languages": ["haskell"], "projectFiles": ["*.cabal", "cabal.project"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.haskell.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["hs", "lhs"] }
+      },
+      { "command": "winc.haskell.cabal-build", "where": ["folder"], "title": "%menu.cabalBuild%" },
+      { "command": "winc.haskell.cabal-run", "where": ["folder"], "title": "%menu.cabalRun%" },
+      { "command": "winc.haskell.cabal-test", "where": ["folder"], "title": "%menu.cabalTest%" },
+      { "command": "winc.haskell.stack-build", "where": ["folder"], "title": "%menu.stackBuild%" },
+      { "command": "winc.haskell.stack-run", "where": ["folder"], "title": "%menu.stackRun%" },
+      { "command": "winc.haskell.stack-test", "where": ["folder"], "title": "%menu.stackTest%" }
+    ]
+  }
+}

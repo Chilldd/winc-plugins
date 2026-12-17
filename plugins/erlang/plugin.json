@@ -1,0 +1,175 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "winc.erlang",
+  "name": "%plugin.name%",
+  "version": "1.1.1",
+  "winc": ">=0.2.713",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "escript" },
+    { "kind": "process", "command": "rebar3" },
+    { "kind": "process", "command": "rebar3.cmd" }
+  ],
+  "problemPatterns": {
+    "run": [
+      {
+        "regexp": "^((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:erl|hrl|escript|src)):(\\d+)(?::(\\d+))?: (?:([Ww]arning): )?(.*)$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 4,
+        "message": 5
+      },
+      {
+        "regexp": "^(.*?\\(((?:[A-Za-z]:)?[^(),]+?\\.(?:[eh]rl|escript)), line (\\d+)\\).*)$",
+        "file": 2,
+        "line": 3,
+        "message": 1
+      },
+      {
+        "regexp": "^(.*?\\{file,\"([^\"]+?\\.(?:[eh]rl|escript))\"\\},\\s*\\{line,(\\d+)\\}.*)$",
+        "file": 2,
+        "line": 3,
+        "message": 1
+      }
+    ],
+    "test": [
+      {
+        "regexp": "^((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:erl|hrl|escript|src)):(\\d+)(?::(\\d+))?: (?:([Ww]arning): )?(.*)$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 4,
+        "message": 5
+      },
+      {
+        "regexp": "^\\s*%% ((?:[A-Za-z]:)?[^:\\s][^:]*?\\.erl):(\\d+):\\s*(.*)$",
+        "file": 1,
+        "line": 2,
+        "message": 3
+      },
+      {
+        "regexp": "^(.*?\\(((?:[A-Za-z]:)?[^(),]+?\\.(?:[eh]rl|escript)), line (\\d+)\\).*)$",
+        "file": 2,
+        "line": 3,
+        "message": 1
+      },
+      {
+        "regexp": "^(.*?\\{file,\"([^\"]+?\\.(?:[eh]rl|escript))\"\\},\\s*\\{line,(\\d+)\\}.*)$",
+        "file": 2,
+        "line": 3,
+        "message": 1
+      }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "escript",
+        "args": ["${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["escript", "erl"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "compile",
+        "title": "%command.compile%",
+        "shell": false,
+        "command": { "default": "rebar3", "windows": "rebar3.cmd" },
+        "args": ["compile"],
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": { "projectFiles": ["rebar.config"] },
+        "problemPattern": {
+          "regexp": "^((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:erl|hrl|escript|src)):(\\d+)(?::(\\d+))?: (?:([Ww]arning): )?(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      {
+        "id": "shell",
+        "title": "%command.shell%",
+        "shell": false,
+        "command": { "default": "rebar3", "windows": "rebar3.cmd" },
+        "args": ["shell"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["rebar.config"] },
+        "problemPattern": "run"
+      },
+      {
+        "id": "eunit",
+        "title": "%command.eunit%",
+        "shell": false,
+        "command": { "default": "rebar3", "windows": "rebar3.cmd" },
+        "args": ["eunit"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["rebar.config"] },
+        "problemPattern": "test"
+      },
+      {
+        "id": "ct",
+        "title": "%command.ct%",
+        "shell": false,
+        "command": { "default": "rebar3", "windows": "rebar3.cmd" },
+        "args": ["ct"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["rebar.config"] },
+        "problemPattern": "test"
+      }
+    ],
+    "keybindings": [{ "key": "ctrl+alt+n", "command": "winc.erlang.run-file", "language": "erlang" }],
+    "buttons": [
+      {
+        "command": "winc.erlang.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": { "languages": ["erlang"] }
+      },
+      {
+        "command": "winc.erlang.compile",
+        "where": "toolbar",
+        "title": "%button.compile%",
+        "icon": "icons/build.svg",
+        "when": { "languages": ["erlang"], "projectFiles": ["rebar.config"] }
+      },
+      {
+        "command": "winc.erlang.eunit",
+        "where": "toolbar",
+        "title": "%button.eunit%",
+        "icon": "winc:test",
+        "when": { "languages": ["erlang"], "projectFiles": ["rebar.config"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "winc.erlang.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["escript", "erl"] }
+      },
+      { "command": "winc.erlang.compile", "where": ["folder"], "title": "%menu.compile%" },
+      { "command": "winc.erlang.shell", "where": ["folder"], "title": "%menu.shell%" },
+      { "command": "winc.erlang.eunit", "where": ["folder"], "title": "%menu.eunit%" },
+      { "command": "winc.erlang.ct", "where": ["folder"], "title": "%menu.ct%" }
+    ]
+  }
+}
