@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Support `.NET` solutions and projects placed in a direct subfolder of the workspace root.
+- Automatically detect a single `.sln`/`.slnx` or project file in direct subfolders for Build,
+  Test, Clean and Restore while preserving existing behavior for top-level projects.
+
 ## 1.1.1
 
 - Adopt the versioned plugin manifest and repository layout.

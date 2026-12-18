@@ -8,7 +8,8 @@ F#, so this plugin declares neither.
 
 ## Requirements
 
-The plugin starts only `dotnet`. Install the .NET SDK (not only the runtime):
+The plugin starts `dotnet` (via `sh` on macOS and Linux, or `powershell` on Windows, for project
+target auto-detection). Install the .NET SDK (not only the runtime):
 
 - **macOS:** the installer from dot.net, or `brew install --cask dotnet-sdk`.
 - **Linux:** the distribution package, for example `sudo apt install dotnet-sdk-10.0` on Ubuntu or
@@ -34,7 +35,8 @@ Run C# File needs .NET 10 or later. The other commands work with any supported S
 toolbar, the key binding `ctrl+alt+n` in C# documents, and an entry in the file, tab and editor
 menus. Run F# Script is available for `.fsx` files, with a plugin toolbar button, `ctrl+alt+n` in
 F# documents and the same menus. The project commands need a `.csproj`, `.fsproj`, `.vbproj`,
-`.sln` or `.slnx` file in the project folder, and they are in the folder menu of the file tree.
+`.sln` or `.slnx` file in the project folder or a direct subfolder, and they are in the folder menu
+of the file tree.
 In such a project, source files (`.cs`, `.fs`, `.fsi`, `.vb`, `.razor`) and project and solution
 files also show Build and Test buttons on the plugin toolbar.
 
@@ -55,9 +57,11 @@ Linux) and click to open the file at that line.
 
 - Run C# File is meant for a standalone `.cs` file outside a project folder. For the files of a
   project, use Run.
-- Build, Test, Clean and Restore run in the project folder. When it contains more than one project
-  or solution file, `dotnet` stops with error MSB1011. Keep one solution file at the top, or run the
-  command in the terminal with the file name.
+- Build, Test, Clean and Restore run in the project folder. When the project folder has no
+  solution or project file directly, they automatically detect a single `.sln`/`.slnx` (or, if
+  none exists, a single `.csproj`/`.fsproj`/`.vbproj`) in a direct subfolder. When multiple
+  project or solution files match at the top level or across direct subfolders, open one subfolder
+  directly or run the command in the terminal with the file name.
 - Stack trace links need English output. Localized .NET messages use other words.
 - Restore and the first build may download NuGet packages.
 - In a remote project the commands run on the remote host, which needs the .NET SDK installed.
