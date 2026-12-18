@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Add Publish, Publish to Folder, and Publish with Profile commands using `dotnet publish` with the
+  `Release` configuration by default.
+- Add a folder context menu entry for Publish and inputs for selecting a publish output directory
+  or an existing `.pubxml` publish profile.
+
 ## 1.1.1
 
 - Adopt the versioned plugin manifest and repository layout.
