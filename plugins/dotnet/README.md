@@ -2,9 +2,9 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Run, build, test and watch C#, F# and Visual Basic projects with the `dotnet` command, and run
-single C# files and F# scripts. Winc already chooses a language server and a formatter for C# and
-F#, so this plugin declares neither.
+Run, build, test, publish and watch C#, F# and Visual Basic projects with the `dotnet` command,
+and run single C# files and F# scripts. Winc already chooses a language server and a formatter for
+C# and F#, so this plugin declares neither.
 
 ## Requirements
 
@@ -29,20 +29,28 @@ Run C# File needs .NET 10 or later. The other commands work with any supported S
 | .NET: Test | Saves all files and runs `dotnet test` in the terminal, in the project folder. |
 | .NET: Clean | Runs `dotnet clean` in the background, in the project folder. |
 | .NET: Restore | Saves all files and runs `dotnet restore` in the terminal, in the project folder. |
+| .NET: Publish | Saves all files and runs `dotnet publish <project file> -c Release` in the terminal, in the project folder. |
+| .NET: Publish to Folder | Saves all files and runs `dotnet publish <project file> -c Release -o <output folder>` in the terminal, in the project folder. |
+| .NET: Publish with Profile | Saves all files and runs `dotnet publish <project file> -c Release -p:PublishProfileFullPath=<profile.pubxml>` in the terminal, in the project folder. |
 
 **Where they appear.** Run C# File is available for `.cs` files. It has a button on the plugin
 toolbar, the key binding `ctrl+alt+n` in C# documents, and an entry in the file, tab and editor
 menus. Run F# Script is available for `.fsx` files, with a plugin toolbar button, `ctrl+alt+n` in
 F# documents and the same menus. The project commands need a `.csproj`, `.fsproj`, `.vbproj`,
-`.sln` or `.slnx` file in the project folder, and they are in the folder menu of the file tree.
+`.sln` or `.slnx` file in the project folder; Run, Build, Test, Clean, Restore, Watch Run and
+Publish are in the folder menu of the file tree, while Publish to Folder and Publish with Profile
+are available from the command palette.
 In such a project, source files (`.cs`, `.fs`, `.fsi`, `.vb`, `.razor`) and project and solution
 files also show Build and Test buttons on the plugin toolbar.
 
-**Project file.** Run and Watch Run ask for the project file the first time. The default is the
-first `.csproj`, `.fsproj` or `.vbproj` file in the project folder, then in `src/*/`, then in the
-other subfolders. The choice is remembered for the project. Hold ⌥ (Alt on Windows and Linux) while
-choosing the command to change it. This also works when the project folder holds only a solution
-file.
+**Project file and publish inputs.** Run, Watch Run and the Publish commands ask for the project
+file the first time. The default is the first `.csproj`, `.fsproj` or `.vbproj` file in the project
+folder, then in `src/*/`, then in the other subfolders. Publish to Folder also asks for the target
+output folder, and Publish with Profile asks for an existing `.pubxml` file (defaulting to the first
+match in `Properties/PublishProfiles/`, `src/*/Properties/PublishProfiles/`, or
+`*/Properties/PublishProfiles/`). Each choice is remembered for the project. Hold ⌥ (Alt on Windows
+and Linux) while choosing the command to change it. This also works when the project folder holds
+only a solution file.
 
 **Problems.** Build shows compiler errors and warnings such as
 `Program.cs(7,9): error CS0103: The name 'missing' does not exist in the current context` as
@@ -60,4 +68,8 @@ Linux) and click to open the file at that line.
   command in the terminal with the file name.
 - Stack trace links need English output. Localized .NET messages use other words.
 - Restore and the first build may download NuGet packages.
+- Publish commands always pass `-c Release`, and `dotnet publish` does not read `<Configuration>`
+  from a `.pubxml` file. If you need another configuration, run `dotnet publish` in the terminal
+  with an explicit `-c` option, for example
+  `dotnet publish MyApp.csproj -c Debug -p:PublishProfile=FolderProfile`.
 - In a remote project the commands run on the remote host, which needs the .NET SDK installed.
