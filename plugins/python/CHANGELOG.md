@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Choose a Python environment per project from the status bar.
+- Run File with Arguments requires arguments.
+- Requires Winc 0.3.539 or later.
+
 ## 1.1.2
 
 - Adopt the versioned plugin manifest and repository layout.
