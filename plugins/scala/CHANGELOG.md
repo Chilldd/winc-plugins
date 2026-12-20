@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Format Scala files with Scalafmt.
+- Requires Winc 0.3.539 or later.
+
 ## 1.1.1
 
 - Adopt the versioned plugin manifest and repository layout.
