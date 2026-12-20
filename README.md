@@ -49,7 +49,7 @@ or folder installation when testing plugin source changes.
 | R                       | `winc.r`           | Run scripts, R console, renv restore, R Markdown                    |
 | Ruby                    | `winc.ruby`        | Run files, Bundler, Rake tasks and tests                            |
 | Rust                    | `winc.rust`        | Cargo run, test at cursor, Clippy, check, doc, snippets             |
-| Scala                   | `winc.scala`       | Run with Scala CLI, sbt compile, run and test                       |
+| Scala                   | `winc.scala`       | Run with Scala CLI, format with Scalafmt, sbt compile, run and test |
 | Shell Scripts           | `winc.shell`       | Run sh, bash, zsh and PowerShell scripts, ShellCheck                |
 | Swift                   | `winc.swift`       | Run files, Swift package build, run and test                        |
 | Zig                     | `winc.zig`         | Run files, zig build, run, test and format                          |
