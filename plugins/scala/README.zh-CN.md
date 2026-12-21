@@ -24,7 +24,7 @@
 
 Scalafmt 请从 github.com/scalameta/scalafmt/releases 下载适用于当前系统的原生程序，命名为 `scalafmt`（Windows 上为
 `scalafmt.exe`）并放入 `PATH` 中的目录。通过 Coursier 安装的版本每次运行都要启动 JVM，用时可能超过 Winc 在保存时
-格式化的 3 秒上限。
+格式化的 3 秒上限。Windows 上 Winc 只查找 `scalafmt.exe`，不会使用 Coursier 安装的 `scalafmt.bat`。
 
 ## 命令
 

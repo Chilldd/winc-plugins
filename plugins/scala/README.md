@@ -25,7 +25,8 @@ Install only what you use. sbt needs a JDK, and Scala CLI downloads one when non
 For Scalafmt, download the native program for your system from
 github.com/scalameta/scalafmt/releases and put it on `PATH` as `scalafmt` (`scalafmt.exe` on
 Windows). The version that Coursier installs starts a JVM for every run, which can take longer than
-the 3 seconds Winc allows when it formats on save.
+the 3 seconds Winc allows when it formats on save. On Windows, Winc looks only for `scalafmt.exe`,
+so the `scalafmt.bat` launcher that Coursier installs is not used.
 
 ## Commands
 
