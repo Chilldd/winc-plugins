@@ -2,6 +2,10 @@
 
 ## 1.2.0
 
+- Add Publish, Publish to Folder, and Publish with Profile commands using `dotnet publish` with the
+  `Release` configuration by default.
+- Add a folder context menu entry for Publish and inputs for selecting a publish output directory
+  or an existing `.pubxml` publish profile.
 - Support `.NET` solutions and projects placed in a direct subfolder of the workspace root.
 - Automatically detect a single `.sln`/`.slnx` or project file in direct subfolders for Build,
   Test, Clean and Restore while preserving existing behavior for top-level projects.

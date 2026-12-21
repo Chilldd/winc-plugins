@@ -56,6 +56,24 @@
           "*/*/*.fsproj",
           "*/*/*.vbproj"
         ]
+      },
+      {
+        "key": "publishDir",
+        "title": "%input.publishDir.title%",
+        "description": "%input.publishDir.description%",
+        "type": "folder"
+      },
+      {
+        "key": "publishProfile",
+        "title": "%input.publishProfile.title%",
+        "description": "%input.publishProfile.description%",
+        "type": "file",
+        "extensions": ["pubxml"],
+        "default": [
+          "Properties/PublishProfiles/*.pubxml",
+          "src/*/Properties/PublishProfiles/*.pubxml",
+          "*/Properties/PublishProfiles/*.pubxml"
+        ]
       }
     ],
     "commands": [
@@ -294,6 +312,87 @@
             "*/*.slnx"
           ]
         }
+      },
+      {
+        "id": "publish",
+        "title": "%command.publish%",
+        "shell": false,
+        "command": "dotnet",
+        "args": ["publish", "${input:project}", "-c", "Release"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": [
+            "*.csproj",
+            "*.fsproj",
+            "*.vbproj",
+            "*.sln",
+            "*.slnx",
+            "*/*.csproj",
+            "*/*.fsproj",
+            "*/*.vbproj",
+            "*/*.sln",
+            "*/*.slnx"
+          ]
+        },
+        "problemPattern": "run"
+      },
+      {
+        "id": "publish-to-folder",
+        "title": "%command.publishToFolder%",
+        "shell": false,
+        "command": "dotnet",
+        "args": ["publish", "${input:project}", "-c", "Release", "-o", "${input:publishDir}"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": [
+            "*.csproj",
+            "*.fsproj",
+            "*.vbproj",
+            "*.sln",
+            "*.slnx",
+            "*/*.csproj",
+            "*/*.fsproj",
+            "*/*.vbproj",
+            "*/*.sln",
+            "*/*.slnx"
+          ]
+        },
+        "problemPattern": "run"
+      },
+      {
+        "id": "publish-profile",
+        "title": "%command.publishProfile%",
+        "shell": false,
+        "command": "dotnet",
+        "args": [
+          "publish",
+          "${input:project}",
+          "-c",
+          "Release",
+          "-p:PublishProfileFullPath=${input:publishProfile}"
+        ],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": [
+            "*.csproj",
+            "*.fsproj",
+            "*.vbproj",
+            "*.sln",
+            "*.slnx",
+            "*/*.csproj",
+            "*/*.fsproj",
+            "*/*.vbproj",
+            "*/*.sln",
+            "*/*.slnx"
+          ]
+        },
+        "problemPattern": "run"
       }
     ],
     "keybindings": [
@@ -376,7 +475,8 @@
       { "command": "winc.dotnet.test", "where": ["folder"], "title": "%menu.test%" },
       { "command": "winc.dotnet.clean", "where": ["folder"], "title": "%menu.clean%" },
       { "command": "winc.dotnet.restore", "where": ["folder"], "title": "%menu.restore%" },
-      { "command": "winc.dotnet.watch", "where": ["folder"], "title": "%menu.watch%" }
+      { "command": "winc.dotnet.watch", "where": ["folder"], "title": "%menu.watch%" },
+      { "command": "winc.dotnet.publish", "where": ["folder"], "title": "%menu.publish%" }
     ]
   }
 }
