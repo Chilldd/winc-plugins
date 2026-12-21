@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Explain that Winc uses only `scalafmt.exe` on Windows.
+
 ## 1.2.0
 
 - Format Scala files with Scalafmt.
