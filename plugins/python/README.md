@@ -101,6 +101,11 @@ Run File) and then in each folder above it, and use the nearest folder that cont
 In a uv project the install commands run `uv pip install` instead, because environments created by
 uv contain no pip. The install commands print which tool they use.
 
+**Imports.** Run File and Run File with Arguments add the project root to `PYTHONPATH`, so a file in
+a subfolder can import the project's other packages. The project root is the nearest folder, from the
+file's folder upwards, that contains `pyproject.toml`, `setup.py`, `.venv` or `.git`. Without such a
+folder `PYTHONPATH` stays unchanged.
+
 **Python environment.** Open a Python file and click the Python icon in the status bar. The list
 shows `.venv` and `venv` folders, conda, pyenv, uv and virtualenvwrapper environments, and Python on
 `PATH`. Choose Automatic to remove the choice. It is stored in

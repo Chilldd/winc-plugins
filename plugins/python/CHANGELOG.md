@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Run File and Run File with Arguments can import modules from the project root when the file is in a
+  subfolder.
+
 ## 1.2.0
 
 - Choose a Python environment per project from the status bar.
