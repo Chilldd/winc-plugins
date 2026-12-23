@@ -26,10 +26,10 @@ Run C# File needs .NET 10 or later. The other commands work with any supported S
 | .NET: Run F# Script | Saves the current file and runs `dotnet fsi <file>` in the terminal, from the file's folder. |
 | .NET: Run | Saves all files and runs `dotnet run --project <project file>` in the terminal, in the project folder. |
 | .NET: Watch Run | Saves all files and runs `dotnet watch run --project <project file>` in the terminal, in the project folder. It restarts the app or applies hot reload when files change. |
-| .NET: Build | Saves all files and runs `dotnet build` in the background, in the project folder. |
-| .NET: Test | Saves all files and runs `dotnet test` in the terminal, in the project folder. |
-| .NET: Clean | Runs `dotnet clean` in the background, in the project folder. |
-| .NET: Restore | Saves all files and runs `dotnet restore` in the terminal, in the project folder. |
+| .NET: Build | Saves all files and runs `dotnet build` in the background, in the project folder or the detected subfolder. |
+| .NET: Test | Saves all files and runs `dotnet test` in the terminal, in the project folder or the detected subfolder. |
+| .NET: Clean | Runs `dotnet clean` in the background, in the project folder or the detected subfolder. |
+| .NET: Restore | Saves all files and runs `dotnet restore` in the terminal, in the project folder or the detected subfolder. |
 | .NET: Publish | Saves all files and runs `dotnet publish <project file> -c Release` in the terminal, in the project folder. |
 | .NET: Publish to Folder | Saves all files and runs `dotnet publish <project file> -c Release -o <output folder>` in the terminal, in the project folder. |
 | .NET: Publish with Profile | Saves all files and runs `dotnet publish <project file> -c Release -p:PublishProfileFullPath=<profile.pubxml>` in the terminal, in the project folder. |
@@ -66,9 +66,10 @@ Linux) and click to open the file at that line.
   project, use Run.
 - Build, Test, Clean and Restore run in the project folder. When the project folder has no
   solution or project file directly, they automatically detect a single `.sln`/`.slnx` (or, if
-  none exists, a single `.csproj`/`.fsproj`/`.vbproj`) in a direct subfolder. When multiple
-  project or solution files match at the top level or across direct subfolders, open one subfolder
-  directly or run the command in the terminal with the file name.
+  none exists, a single `.csproj`/`.fsproj`/`.vbproj`) in a direct subfolder and run in that
+  subfolder, so its `global.json` applies. When multiple project or solution files match at the top
+  level or across direct subfolders, open one subfolder directly or run the command in the terminal
+  with the file name.
 - Stack trace links need English output. Localized .NET messages use other words.
 - Restore and the first build may download NuGet packages.
 - Publish commands always pass `-c Release`, and `dotnet publish` does not read `<Configuration>`

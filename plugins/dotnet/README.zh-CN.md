@@ -24,10 +24,10 @@
 | .NET：运行 F# 脚本 | 保存当前文件，在终端中从文件所在目录执行 `dotnet fsi <文件>`。 |
 | .NET：运行 | 保存全部文件，在终端中于项目目录执行 `dotnet run --project <项目文件>`。 |
 | .NET：监视运行 | 保存全部文件，在终端中于项目目录执行 `dotnet watch run --project <项目文件>`。文件改变时重新启动程序或进行热重载。 |
-| .NET：构建 | 保存全部文件，在后台于项目目录执行 `dotnet build`。 |
-| .NET：测试 | 保存全部文件，在终端中于项目目录执行 `dotnet test`。 |
-| .NET：清理 | 在后台于项目目录执行 `dotnet clean`。 |
-| .NET：还原依赖 | 保存全部文件，在终端中于项目目录执行 `dotnet restore`。 |
+| .NET：构建 | 保存全部文件，在后台于项目目录或探测到的子目录执行 `dotnet build`。 |
+| .NET：测试 | 保存全部文件，在终端中于项目目录或探测到的子目录执行 `dotnet test`。 |
+| .NET：清理 | 在后台于项目目录或探测到的子目录执行 `dotnet clean`。 |
+| .NET：还原依赖 | 保存全部文件，在终端中于项目目录或探测到的子目录执行 `dotnet restore`。 |
 | .NET：发布 | 保存全部文件，在终端中于项目目录执行 `dotnet publish <项目文件> -c Release`。 |
 | .NET：发布到目录 | 保存全部文件，在终端中于项目目录执行 `dotnet publish <项目文件> -c Release -o <输出目录>`。 |
 | .NET：使用发布配置发布 | 保存全部文件，在终端中于项目目录执行 `dotnet publish <项目文件> -c Release -p:PublishProfileFullPath=<配置文件.pubxml>`。 |
@@ -53,7 +53,7 @@
 ## 已知限制
 
 - 「运行 C# 文件」适用于项目目录之外的独立 `.cs` 文件。项目中的文件请使用「运行」。
-- 「构建」「测试」「清理」与「还原依赖」在项目目录中运行。当顶层目录不存在项目或解决方案文件时，会自动探测一级子目录中唯一的 `.sln`/`.slnx`（若无，则探测唯一的 `.csproj`/`.fsproj`/`.vbproj`）。若顶层或一级子目录存在多个匹配文件，请直接打开对应子目录，或在终端中带上文件名执行命令。
+- 「构建」「测试」「清理」与「还原依赖」在项目目录中运行。当顶层目录不存在项目或解决方案文件时，会自动探测一级子目录中唯一的 `.sln`/`.slnx`（若无，则探测唯一的 `.csproj`/`.fsproj`/`.vbproj`），并在该子目录中运行，因此其中的 `global.json` 会生效。若顶层或一级子目录存在多个匹配文件，请直接打开对应子目录，或在终端中带上文件名执行命令。
 - 调用栈链接要求输出为英文。本地化的 .NET 信息使用其他措辞。
 - 「还原依赖」与首次构建可能会下载 NuGet 包。
 - 发布相关命令固定传入 `-c Release`，且 `dotnet publish` 不会从 `.pubxml` 中读取 `<Configuration>`。如需使用其他构建配置，请在终端中显式指定 `-c`，例如 `dotnet publish MyApp.csproj -c Debug -p:PublishProfile=FolderProfile`。
