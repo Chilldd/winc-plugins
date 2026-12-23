@@ -3,7 +3,7 @@
   "plugin.description": "使用 dotnet 命令运行、构建、测试、发布与监视 C#、F# 和 Visual Basic 项目，并运行单个 C# 文件与 F# 脚本。",
 
   "input.project.title": "项目文件",
-  "input.project.description": "「运行」「监视运行」与「发布」相关命令使用的项目文件。默认依次在项目目录、src/*/ 以及其他子目录中查找，取第一个 .csproj、.fsproj 或 .vbproj 文件。",
+  "input.project.description": "「运行」「监视运行」与「发布」相关命令使用的项目文件。默认依次在项目目录、src/*/ 以及一级与二级子目录中查找，取第一个 .csproj、.fsproj 或 .vbproj 文件。",
   "input.publishDir.title": "发布输出目录",
   "input.publishDir.description": "「发布到目录」写入发布产物的目标目录。",
   "input.publishProfile.title": "发布配置文件",
