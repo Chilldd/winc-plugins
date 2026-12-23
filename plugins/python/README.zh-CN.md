@@ -90,6 +90,10 @@ Ruff 与 mypy 命令在后台运行，其他命令均在终端中运行，脚本
 
 在 uv 项目中，安装命令改为执行 `uv pip install`，因为 uv 创建的环境中不含 pip。安装命令会输出所用的工具。
 
+**导入。** 「运行文件」与「带参数运行文件」将项目根目录加入 `PYTHONPATH`，因此子目录中的文件可以导入项目中的
+其他包。项目根目录是从文件所在目录开始逐级向上查找时，最近的含有 `pyproject.toml`、`setup.py`、`.venv` 或
+`.git` 的目录。没有这样的目录时，`PYTHONPATH` 保持不变。
+
 **Python 环境。** 打开 Python 文件，点击状态栏的 Python 图标。列表包含 `.venv` 与 `venv` 目录，conda、pyenv、uv 与
 virtualenvwrapper 的环境，以及 `PATH` 中的 Python。选择「自动」可取消选择。选择保存在
 `~/.local/state/winc-plugins/python-environments`（Windows 上为
